@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5 — Configuration Loader
+# 🛡️ EmergenceLab v6 — Configuration Loader
 # File        : loader.py
 # Author      : AHMED ZARAI
 # Purpose     : Load YAML experiment/stress-test configuration into structured dataclasses

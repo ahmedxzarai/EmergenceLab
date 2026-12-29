@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5 — Research-Grade Logger
+# 🛡️ EmergenceLab v6 — Research-Grade Logger
 # File        : logger.py
 # Author      : AHMED ZARAI
 # Purpose     : Structured logging for multi-agent simulation & dashboard
@@ -14,7 +14,7 @@ import os
 # =============================================================================
 def setup_logger() -> logging.Logger:
     """
-    Initializes a structured logger for EmergenceLab v5.
+    Initializes a structured logger for EmergenceLab v6.
 
     Features:
     - Logs both to console and file

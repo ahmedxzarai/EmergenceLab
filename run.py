@@ -1,7 +1,7 @@
 
 
 # =============================================================================
-# 🛡️ EmergenceLab v5
+# 🛡️ EmergenceLab v6
 # Self-Organizing Multi-Agent Intelligence
 # Entropy Constraints • Stochastic Uncertainty
 # -----------------------------------------------------------------------------
@@ -41,7 +41,7 @@ logger = setup_logger()
 # =============================================================================
 def main():
     """
-    EmergenceLab v5 — Production Execution Pipeline
+    EmergenceLab v6 — Production Execution Pipeline
 
     Responsibilities:
     1. Launch background multi-agent entropy simulation (Isolated Process)
@@ -49,7 +49,7 @@ def main():
     3. Ensure graceful shutdown & crash logging across both layers
     """
 
-    logger.info("CORE: Initializing EmergenceLab v5 Research Pipeline")
+    logger.info("CORE: Initializing EmergenceLab v6 Research Pipeline")
 
     try:
         # ---------------------------------------------------------------------
@@ -97,7 +97,7 @@ def main():
             sim_process.terminate()
             logger.info("CORE: Simulation process cleaned up.")
         
-        logger.info("CORE: EmergenceLab v5 process terminated.")
+        logger.info("CORE: EmergenceLab v6 process terminated.")
 
 # =============================================================================
 # 🏁 Entry Guard

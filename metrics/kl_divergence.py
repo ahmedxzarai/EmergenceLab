@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5 — Divergence Utilities
+# 🛡️ EmergenceLab v6 — Divergence Utilities
 # File        : Kl_divergence.py
 # Author      : AHMED ZARAI
 # Purpose     : Compute Kullback-Leibler divergence between two distributions

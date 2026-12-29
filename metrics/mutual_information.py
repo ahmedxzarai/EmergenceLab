@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5 — Information Theory Utilities
+# 🛡️ EmergenceLab v6 — Information Theory Utilities
 # File        : mutual_information.py
 # Author      : AHMED ZARAI
 # Purpose     : Compute mutual information between agents and states

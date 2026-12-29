@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5 — Entropy Utilities
+# 🛡️ EmergenceLab v6 — Entropy Utilities
 # File        : entropy.py
 # Author      : AHMED ZARAI
 # Purpose     : Shannon entropy calculation for discrete and continuous data

@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5 — Entropy Field Simulation
+# 🛡️ EmergenceLab v6 — Entropy Field Simulation
 # File        : entropy_field.py
 # Author      : AHMED ZARAI
 # Purpose     : Model agent-driven entropy evolution with noise

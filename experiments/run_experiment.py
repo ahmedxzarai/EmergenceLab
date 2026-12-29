@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5 — Experiment Runner
+# 🛡️ EmergenceLab v6 — Experiment Runner
 # File        : run_experiment.py
 # Author      : AHMED ZARAI
 # Purpose     : Orchestrate multi-agent simulation training pipeline

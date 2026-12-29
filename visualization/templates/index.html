@@ -2,12 +2,30 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>EmergenceLab v5 | Cognitive Reactor</title>
+    <title>EmergenceLab v6 | Decentralized Belief Dynamics</title>
 
     <!-- Fonts & Libraries -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">    const noiseEl=document.getElementById("noise"), couplingEl=document.getElementById("coupling");
+    noiseEl.oninput=()=>document.getElementById("noiseOut").textContent=Number(noiseEl.value).toFixed(2);
+    couplingEl.oninput=()=>document.getElementById("couplingOut").textContent=Number(couplingEl.value).toFixed(2);
+    document.getElementById("applyBtn").onclick=async()=>{
+        const msg=document.getElementById("controlMsg"); msg.textContent="Applying…";
+        const r=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topology:document.getElementById("topology").value,noise_level:Number(noiseEl.value),coupling_alpha:Number(couplingEl.value),reset:true})});
+        msg.textContent=r.ok?"Experiment restarted":"Wait a moment and retry";
+        entropyHistory=[]; connectivityHistory=[];
+    };
+</script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js">    const noiseEl=document.getElementById("noise"), couplingEl=document.getElementById("coupling");
+    noiseEl.oninput=()=>document.getElementById("noiseOut").textContent=Number(noiseEl.value).toFixed(2);
+    couplingEl.oninput=()=>document.getElementById("couplingOut").textContent=Number(couplingEl.value).toFixed(2);
+    document.getElementById("applyBtn").onclick=async()=>{
+        const msg=document.getElementById("controlMsg"); msg.textContent="Applying…";
+        const r=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topology:document.getElementById("topology").value,noise_level:Number(noiseEl.value),coupling_alpha:Number(couplingEl.value),reset:true})});
+        msg.textContent=r.ok?"Experiment restarted":"Wait a moment and retry";
+        entropyHistory=[]; connectivityHistory=[];
+    };
+</script>
 
     <!-- ==============================
          CSS — Premium Research Lab Style
@@ -28,14 +46,14 @@
                         radial-gradient(circle at 80% 70%, rgba(255, 60, 172, 0.08), transparent 40%),
                         var(--bg);
             color: var(--text);
-            height: 100vh; overflow: hidden;
+            min-height: 100vh; overflow-x: hidden;
         }
 
         #bgCanvas { position: fixed; inset: 0; z-index: 0; opacity: 0.15; }
 
         .wrapper {
             position: relative; z-index: 2;
-            display: flex; flex-direction: column; height: 100vh;
+            display: flex; flex-direction: column; min-height: 100vh;
             padding: 18px;
         }
 
@@ -53,7 +71,7 @@
                   border: 1px solid rgba(0, 245, 212, 0.4); background: rgba(0, 245, 212, 0.1); }
 
         .grid {
-            flex: 1;
+            flex: 1; min-height: 620px;
             display: grid;
             grid-template-columns: 1fr 1fr;
             grid-template-rows: 1fr 1fr;
@@ -96,6 +114,15 @@
             font-size: 0.7rem; transition: 0.2s;
         }
         button#downloadBtn:hover { background: #fff; }
+            .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+        .kpi{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);border-radius:14px;padding:12px}
+        .kpi small{display:block;color:#8fa3bf;letter-spacing:1.5px;font-size:.62rem}.kpi strong{font-size:1.25rem;color:#fff}
+        .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;border:1px solid rgba(0,245,212,.25);background:rgba(0,245,212,.05);border-radius:16px;padding:14px;margin:14px 0}
+        .controls label{font-size:.68rem;letter-spacing:1px;color:#8fa3bf;display:grid;gap:6px}
+        .controls select,.controls input{background:#0a0f1f;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px}
+        .controls button{background:#00f5d4;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}
+        .explain{color:#b8c7dd;font-size:.82rem;line-height:1.55;max-width:980px}
+        @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr;grid-template-rows:repeat(4,320px)}}
     </style>
 </head>
 <body>
@@ -106,17 +133,34 @@
 <div class="wrapper">
     <header>
         <div>
-            <h1>EMERGENCE<span style="color:#00f5d4">LAB</span> v5</h1>
+            <h1>EMERGENCE<span style="color:#00f5d4">LAB</span> v6</h1>
             <div class="metrics">
                 <div id="entropyVal">Entropy: 0.000</div>
                 <div id="connVal">Connectivity: 0.000</div>
+                <div id="accVal">Accuracy: 0.000</div>
+                <div id="consVal">Consensus: 0.000</div>
                 <div id="phaseVal">Phase: Initializing</div>
             </div>
         </div>
         <div class="status" id="stat">● STANDBY</div>
     </header>
 
-    <div class="grid">
+    <section class="kpis">
+            <div class="kpi"><small>TRUE STATE</small><strong id="trueVal">—</strong></div>
+            <div class="kpi"><small>STEP</small><strong id="stepVal">0</strong></div>
+            <div class="kpi"><small>ENTROPY</small><strong id="kEntropy">0.000</strong></div>
+            <div class="kpi"><small>PAIRWISE KL</small><strong id="kKl">0.000</strong></div>
+            <div class="kpi"><small>ACCURACY</small><strong id="kAcc">0%</strong></div>
+            <div class="kpi"><small>CONSENSUS</small><strong id="kCons">0%</strong></div>
+        </section>
+        <p class="explain">Each agent sees noisy local evidence and exchanges beliefs only with neighbours. Entropy measures uncertainty, KL measures disagreement, accuracy measures truth, and consensus measures agreement — agreement is not automatically truth.</p>
+        <section class="controls" aria-label="Simulation controls">
+            <label>TOPOLOGY<select id="topology"><option>isolated</option><option selected>ring</option><option>star</option><option>complete</option></select></label>
+            <label>NOISE <span id="noiseOut">0.35</span><input id="noise" type="range" min="0" max="0.8" step="0.05" value="0.35"></label>
+            <label>COUPLING <span id="couplingOut">0.35</span><input id="coupling" type="range" min="0" max="0.9" step="0.05" value="0.35"></label>
+            <button id="applyBtn">Run experiment</button><span id="controlMsg"></span>
+        </section>
+        <div class="grid">
         <div class="panel">
             <h2>ENTROPIC STATE DYNAMICS</h2>
             <div class="chart-box"><canvas id="c1"></canvas></div>
@@ -136,7 +180,7 @@
     </div>
 
     <footer>
-        <span>Entropy-driven multi-agent intelligence • 2026 Research Architecture</span>
+        <span>Decentralized beliefs • noisy observations • neighbour communication</span>
         <button id="downloadBtn">Export Session CSV</button>
     </footer>
 </div>
@@ -185,6 +229,14 @@
         const entropy=data.entropy??0;
         document.getElementById("entropyVal").textContent=`Entropy: ${entropy.toFixed(4)}`;
         document.getElementById("connVal").textContent=`Connectivity: ${(data.connectivity??0).toFixed(4)}`;
+        document.getElementById("accVal").textContent=`Accuracy: ${(data.accuracy??0).toFixed(3)}`;
+        document.getElementById("consVal").textContent=`Consensus: ${(data.consensus??0).toFixed(3)}`;
+        document.getElementById("trueVal").textContent="S"+data.true_state;
+        document.getElementById("stepVal").textContent=data.step;
+        document.getElementById("kEntropy").textContent=entropy.toFixed(3);
+        document.getElementById("kKl").textContent=(data.kl??0).toFixed(3);
+        document.getElementById("kAcc").textContent=Math.round((data.accuracy??0)*100)+"%";
+        document.getElementById("kCons").textContent=Math.round((data.consensus??0)*100)+"%";
 
         const phaseEl=document.getElementById("phaseVal");
         if(entropy<0.4){ phaseEl.textContent="Phase: Stabilizing"; phaseEl.style.color="#00f5d4"; }
@@ -233,10 +285,13 @@
             nodes=data.beliefs.map((b,i)=>({id:i,label:b.agent,beliefs:b.belief,x:Math.random()*netCanvas.width,y:Math.random()*netCanvas.height,vx:0,vy:0}));
         } else { data.beliefs.forEach((b,i)=>{if(nodes[i]) nodes[i].beliefs=b.belief;}); }
         edges=[];
+        const adj=data.adjacency||[];
         for(let i=0;i<nodes.length;i++){
             for(let j=i+1;j<nodes.length;j++){
-                const d=Math.sqrt(nodes[i].beliefs.reduce((sum,val,k)=>sum+(val-nodes[j].beliefs[k])**2,0)/nodes[i].beliefs.length);
-                edges.push({a:i,b:j,weight:Math.max(0,1-d)});
+                if(adj[i] && adj[i][j]){
+                    const d=Math.sqrt(nodes[i].beliefs.reduce((sum,val,k)=>sum+(val-nodes[j].beliefs[k])**2,0)/nodes[i].beliefs.length);
+                    edges.push({a:i,b:j,weight:Math.max(.25,1-d)});
+                }
             }
         }
     }
@@ -269,6 +324,15 @@
         const blob=new Blob([csv],{type:"text/csv"});
         const url=URL.createObjectURL(blob);
         const a=document.createElement("a"); a.href=url; a.download="emergencelab_data.csv"; a.click();
+    };
+    const noiseEl=document.getElementById("noise"), couplingEl=document.getElementById("coupling");
+    noiseEl.oninput=()=>document.getElementById("noiseOut").textContent=Number(noiseEl.value).toFixed(2);
+    couplingEl.oninput=()=>document.getElementById("couplingOut").textContent=Number(couplingEl.value).toFixed(2);
+    document.getElementById("applyBtn").onclick=async()=>{
+        const msg=document.getElementById("controlMsg"); msg.textContent="Applying…";
+        const r=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topology:document.getElementById("topology").value,noise_level:Number(noiseEl.value),coupling_alpha:Number(couplingEl.value),reset:true})});
+        msg.textContent=r.ok?"Experiment restarted":"Wait a moment and retry";
+        entropyHistory=[]; connectivityHistory=[];
     };
 </script>
 </body>

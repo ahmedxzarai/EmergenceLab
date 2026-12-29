@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5 — Paper Asset Generator
+# 🛡️ EmergenceLab v6 — Paper Asset Generator
 # File        : plot_results.py
 # Author      : AHMED ZARAI
 # Purpose     : Generate high-quality figures for publications from simulation logs

@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5 — Noise Model
+# 🛡️ EmergenceLab v6 — Noise Model
 # File        : noise_model.py
 # Author      : AHMED ZARAI
 # Purpose     : Stochastic noise generator for entropy field simulation

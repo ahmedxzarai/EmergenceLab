@@ -1,5 +1,5 @@
 # =============================================================================
-# 🛡️ EmergenceLab v5
+# 🛡️ EmergenceLab v6
 # Self-Organizing Multi-Agent Intelligence
 # Entropy Constraints • Stochastic Uncertainty
 # -----------------------------------------------------------------------------

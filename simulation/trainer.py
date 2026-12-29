@@ -1,87 +1,53 @@
-# =============================================================================
-# 🛡️ EmergenceLab v5 — Multi-Agent Trainer
-# File         : trainer.py
-# Author       : AHMED ZARAI
-# Purpose      : Generate live entropy, KL, connectivity, and beliefs for dashboard
-# =============================================================================
+"""Live trainer: advances the real model and atomically publishes snapshots."""
+import json, os, time
+from simulation.model import EmergenceModel
 
-import os
-import json
-import time
-import numpy as np
-
-# -----------------------------------------------------------------------------
-# 📂 Results Path Configuration
-# -----------------------------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
 LIVE_JSON = os.path.join(RESULTS_DIR, "live_dashboard.json")
+CONTROL_JSON = os.path.join(RESULTS_DIR, "control.json")
 
-# =============================================================================
-# 🔎 Trainer Class
-# =============================================================================
 class Trainer:
-    """
-    Simulates multi-agent dynamics and generates live dashboard updates.
-    """
-
-    def __init__(self):
+    def __init__(self, model=None, step_delay=0.25):
+        self.model = model or EmergenceModel(
+            num_agents=int(os.getenv("NUM_AGENTS", "8")),
+            num_states=int(os.getenv("NUM_STATES", "8")),
+            noise_level=float(os.getenv("NOISE_LEVEL", "0.35")),
+            coupling_alpha=float(os.getenv("COUPLING_ALPHA", "0.35")),
+            topology=os.getenv("TOPOLOGY", "ring"),
+            seed=int(os.getenv("SEED", "777")),
+        )
+        self.step_delay = step_delay
         os.makedirs(RESULTS_DIR, exist_ok=True)
+        self._control_mtime = 0
+
+    def _apply_control(self):
+        try:
+            mtime = os.path.getmtime(CONTROL_JSON)
+            if mtime <= self._control_mtime:
+                return
+            self._control_mtime = mtime
+            with open(CONTROL_JSON, encoding="utf-8") as f:
+                c = json.load(f)
+            self.model = EmergenceModel(
+                num_agents=self.model.num_agents, num_states=self.model.num_states,
+                noise_level=float(c["noise_level"]), coupling_alpha=float(c["coupling_alpha"]),
+                communication=bool(c["communication"]), topology=str(c["topology"]),
+                seed=int(time.time()) % 1_000_000)
+            print(f"control applied: {c}", flush=True)
+        except (FileNotFoundError, json.JSONDecodeError, KeyError, TypeError, ValueError):
+            pass
 
     def train(self):
-        step = 0
-        print("🚀 Evolution Engine Started... (Infinite Loop Active)")
-        
         while True:
-            # Simulated research metrics
-            entropy = float(np.random.rand())
-            kl = float(np.random.rand())
-            connectivity = float(np.random.rand())
-            beliefs = [
-                {"agent": f"A{i+1}", "belief": np.random.rand(8).tolist()} 
-                for i in range(5)
-            ]
-            kl_matrix = np.random.rand(5, 5).tolist()
-
-            # Log to Render console
-            print(f"RESEARCH: Step {step} | H={entropy:.4f} | KL={kl:.4f} | C={connectivity:.4f}")
-
-            # Update live dashboard JSON via Atomic Swap
-            self._write_dashboard(step, entropy, kl, connectivity, beliefs, kl_matrix)
-
-            step += 1
-            time.sleep(1.0) # Safety delay for CPU stability
-
-    def _write_dashboard(self, step, entropy, kl, connectivity, beliefs, kl_matrix):
-        """
-        ATOMIC WRITE: Writes to a temporary file then renames it instantly.
-        Prevents the dashboard from ever reading an empty/corrupted file.
-        """
-        final_path = LIVE_JSON
-        temp_path = final_path + ".tmp" 
-
-        data = {
-            "step": step,
-            "entropy": entropy,
-            "kl": kl,
-            "connectivity": connectivity,
-            "beliefs": beliefs,
-            "kl_matrix": kl_matrix,
-            "last_update": time.ctime() 
-        }
-
-        try:
-            # 1. Write data to the temporary file first
-            with open(temp_path, "w") as f:
+            self._apply_control()
+            data = self.model.step()
+            data["last_update"] = time.ctime()
+            tmp = LIVE_JSON + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(data, f)
-            
-            # 2. Atomic Rename: This swap is instantaneous at the OS level
-            # The dashboard either sees the old version or the new version.
-            os.replace(temp_path, final_path)
-
-        except (PermissionError, OSError):
-            # If the file is locked by the OS, we skip this frame
-            if os.path.exists(temp_path):
-                try: os.remove(temp_path)
-                except: pass
-            pass
+            os.replace(tmp, LIVE_JSON)
+            if data["step"] % 20 == 0:
+                print(f"step={data['step']} H={data['entropy']:.4f} KL={data['kl']:.4f} "
+                      f"acc={data['accuracy']:.2f} consensus={data['consensus']:.2f}", flush=True)
+            time.sleep(self.step_delay)
