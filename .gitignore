@@ -1,26 +1,32 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*secret*
+*credential*
+*password*
+*token*
+
 # Python
-*.pyc
 __pycache__/
-*.pyo
-*.pyd
-*.env
-*.sqlite3
-*.log
-
-# Virtual environment
+*.py[cod]
+.pytest_cache/
 venv/
+.venv/
 
-# OS files
+# Runtime data
+results/live_dashboard.json
+results/live_dashboard.json.tmp
+results/control.json
+results/control.json.tmp
+*.log
+*.sqlite3
+
+# OS and editors
 .DS_Store
 Thumbs.db
-
-# Docker
-*.dockerignore
-Dockerfile
-
-# IDE / editor
 .vscode/
 .idea/
-
-# Data and Results
-results/
