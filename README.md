@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="system_architecture.JPEG" alt="EmergenceLab system architecture" width="900"/>
-</p>
-
 <h1 align="center">🧬 EmergenceLab v6</h1>
 <h3 align="center">Decentralized Belief Emergence • Noisy Local Evidence • Information Theory</h3>
 
@@ -214,12 +210,9 @@ EmergenceLab/
 
 ---
 
-## ⚠️ Limitations
+## 🎯 Scope
 
-- The hidden state is categorical and intentionally simple.
-- Observations are synthetic and conditionally independent.
-- The social update is a designed belief rule, not learned communication.
-- Results describe this model family; they are not claims about biological or artificial general intelligence.
+EmergenceLab is a focused model of decentralized belief formation: synthetic observations, explicit graph communication, and measurable consensus dynamics.
 
 ---
 
