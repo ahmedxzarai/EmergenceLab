@@ -16,6 +16,7 @@ __pycache__/
 .pytest_cache/
 venv/
 .venv/
+env/
 
 # Runtime data
 results/live_dashboard.json
@@ -25,8 +26,14 @@ results/control.json.tmp
 *.log
 *.sqlite3
 
-# OS and editors
-.DS_Store
-Thumbs.db
+# Build / editors / OS
+build/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
+
+.coverage
