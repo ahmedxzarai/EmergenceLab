@@ -1,35 +1,36 @@
-<h1 align="center">🧬 EmergenceLab v6</h1>
-<h3 align="center">Decentralized Belief Emergence • Noisy Local Evidence • Information Theory</h3>
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
-  <img src="https://img.shields.io/badge/Flask-SocketIO-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask-SocketIO"/>
-  <img src="https://img.shields.io/badge/Docker-Reproducible-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"/>
-  <img src="https://img.shields.io/badge/Render-Live%20Demo-46E3B7?style=for-the-badge&logo=render&logoColor=black" alt="Render"/>
-</p>
+# 🧬 EmergenceLab v6
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Tests-4%20Passing-00C853?style=flat-square" alt="Tests"/>
-  <img src="https://img.shields.io/badge/Model-Bayesian%20Beliefs-7C4DFF?style=flat-square" alt="Bayesian beliefs"/>
-  <img src="https://img.shields.io/badge/License-MIT-white?style=flat-square" alt="MIT"/>
-</p>
+### Decentralized Belief Emergence • Noisy Local Evidence • Information Theory
 
-<p align="center">
-  <strong>Can accurate consensus emerge when nobody sees the whole truth?</strong><br/>
-  Each agent receives noisy local evidence and communicates only with graph neighbours.
-</p>
+<img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
+<img src="https://img.shields.io/badge/Flask-SocketIO-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask-SocketIO"/>
+<img src="https://img.shields.io/badge/Docker-Reproducible-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"/>
+<img src="https://img.shields.io/badge/Render-Live%20Demo-46E3B7?style=for-the-badge&logo=render&logoColor=black" alt="Render"/>
 
-<p align="center">
-  <a href="https://emergencelab.onrender.com"><strong>🎬 Open the live dashboard</strong></a>
-  ·
-  <a href="paper/paper.md"><strong>📄 Read the research note</strong></a>
-  ·
-  <a href="results/benchmark.csv"><strong>📊 Inspect benchmark data</strong></a>
-</p>
+<img src="https://img.shields.io/badge/Tests-4%20Passing-00C853?style=flat-square" alt="Tests"/>
+<img src="https://img.shields.io/badge/Model-Bayesian%20Beliefs-7C4DFF?style=flat-square" alt="Bayesian beliefs"/>
+<img src="https://img.shields.io/badge/Benchmark-20%20Seeds-FF6D00?style=flat-square" alt="Benchmark"/>
+<img src="https://img.shields.io/badge/License-MIT-white?style=flat-square" alt="MIT"/>
+
+## Can accurate consensus emerge when nobody sees the whole truth?
+
+**Each agent receives noisy local evidence and communicates only with graph neighbours.**
+
+[**🎬 Open the live dashboard**](https://emergencelab.onrender.com)
+·
+[**📄 Read the research note**](paper/paper.md)
+·
+[**📊 Inspect benchmark data**](results/benchmark.csv)
+
+*Look once, it is agreement. Look twice, accuracy is a separate question.*
+
+</div>
 
 ---
 
-## 🧠 Executive overview
+## 🧠 Executive Overview
 
 **EmergenceLab v6** is a reproducible multi-agent simulation of decentralized belief formation. A hidden categorical state evolves over time. Every agent maintains a probability distribution over possible states, receives an independent noisy observation, and exchanges beliefs only through a configurable communication graph.
 
@@ -41,25 +42,31 @@ Entropy, pairwise KL divergence, mutual information, accuracy, consensus, and co
 
 This is an information-theoretic simulation, not a neural-network project. It does not claim PyTorch training.
 
+| 👁️ First look | 🔁 Second look |
+|---|---|
+| Agents converge | Are they converging on the true state? |
+| Entropy falls | Is certainty earned or merely shared? |
+| Consensus rises | Communication reduced disagreement; evidence still decides truth |
+
 ---
 
-## 🔬 What is real in v6
+## 🔬 What Is Real in v6
 
 | Component | Implementation |
 |---|---|
-| Hidden world | Categorical state with rare transitions |
-| Agents | Probability distributions over states |
-| Evidence | Independent noisy local observations |
-| Communication | Isolated, ring, star, or complete graph |
-| Belief update | Log-linear Bayesian/social update |
-| Adaptation | Forgetting toward uniform prevents irreversible lock-in |
-| Metrics | Entropy, KL, mutual information, accuracy, consensus, connectivity |
-| Reproducibility | Explicit random seeds |
-| Validation | Unit tests and multi-seed benchmark |
+| 🌍 Hidden world | Categorical state with rare transitions |
+| 🤖 Agents | Probability distributions over states |
+| 📡 Evidence | Independent noisy local observations |
+| 🕸️ Communication | Isolated, ring, star, or complete graph |
+| 🧮 Belief update | Log-linear Bayesian/social update |
+| 🌊 Adaptation | Forgetting toward uniform prevents irreversible lock-in |
+| 📐 Metrics | Entropy, KL, mutual information, accuracy, consensus, connectivity |
+| 🎲 Reproducibility | Explicit random seeds |
+| ✅ Validation | Unit tests and multi-seed benchmark |
 
 ---
 
-## 📐 Model
+## 📐 The Model
 
 For agent $i$, observation $o_i$, neighbour set $N(i)$, and coupling $\alpha$:
 
@@ -70,34 +77,38 @@ $$
 \alpha\frac{1}{|N(i)|}\sum_{j\in N(i)}\log b_j^t
 $$
 
+Here, $b_i$ is **the belief of agent $i$**: its probability distribution over the possible hidden states.
+
 The result is normalized, then mixed slightly toward the uniform distribution. That forgetting step lets agents recover after the hidden state changes instead of remaining trapped by old certainty.
 
-### Metrics
+### 📊 Reading the Metrics
 
-- **Entropy** — uncertainty inside beliefs.
-- **Pairwise KL divergence** — disagreement between agents.
-- **Mutual information** — shared information structure.
-- **Accuracy** — fraction whose most probable state is the true state.
-- **Consensus** — fraction agreeing with the modal agent decision.
-- **Connectivity** — structural density of the communication graph.
+| Metric | What it reveals |
+|---|---|
+| **Entropy** | Uncertainty inside beliefs |
+| **Pairwise KL divergence** | Disagreement between agents |
+| **Mutual information** | Shared information structure |
+| **Accuracy** | Fraction whose most probable state is the true state |
+| **Consensus** | Fraction agreeing with the modal agent decision |
+| **Connectivity** | Structural density of the communication graph |
 
 ---
 
-## 🏗 System architecture
+## 🏗️ Architecture
 
 ```mermaid
-flowchart LR
-    A[Hidden state] --> B[Noisy local observations]
-    B --> C[Agent beliefs]
-    C --> D[Neighbour exchange]
+flowchart TD
+    A["Hidden state"] --> B["Noisy local observations"]
+    B --> C["Agent beliefs"]
+    C --> D["Neighbour exchange"]
     D --> C
-    C --> E[Entropy / KL / MI]
-    C --> F[Accuracy / consensus]
-    E --> G[Atomic JSON]
+    C --> E["Entropy, KL and mutual information"]
+    C --> F["Accuracy and consensus"]
+    E --> G["Atomic JSON state"]
     F --> G
-    G --> H[Flask-SocketIO]
-    H --> I[Live dashboard]
-    I --> J[Topology / noise / coupling controls]
+    G --> H["Flask-SocketIO server"]
+    H --> I["Live dashboard"]
+    I --> J["Topology, noise and coupling controls"]
     J --> C
 ```
 
@@ -105,13 +116,23 @@ The simulation process and web process are separated. The trainer atomically pub
 
 ---
 
-## 🎛 Live experiment controls
+## 🎛️ Live Experiment Controls
 
 From the dashboard, visitors can restart the simulation with:
 
-- **Topology:** isolated, ring, star, complete
-- **Noise:** `0.00` to `0.80`
-- **Coupling:** `0.00` to `0.90`
+| Control | Range |
+|---|---|
+| **Topology** | Isolated, ring, star, complete |
+| **Noise** | `0.00` to `0.80` |
+| **Coupling** | `0.00` to `0.90` |
+
+### 🧪 Three Experiments Worth Trying
+
+| Experiment | Settings | What to watch |
+|---|---|---|
+| **Alone in the noise** | Isolated, high noise | KL stays comparatively high |
+| **The detour through neighbours** | Complete, same noise | KL falls and consensus rises |
+| **Agreement is not truth** | Any connected topology | Consensus and accuracy move as separate quantities |
 
 Try `isolated` at high noise, then `complete` with the same noise. Watch KL fall and consensus rise while accuracy remains a separate question.
 
@@ -121,10 +142,10 @@ Try `isolated` at high noise, then `complete` with the same noise. Watch KL fall
 
 The included benchmark runs:
 
-- 20 seeds
-- 3 noise levels
-- 4 communication conditions
-- 300 steps per trial
+- **20 seeds**
+- **3 noise levels**
+- **4 communication conditions**
+- **300 steps per trial**
 
 Representative result at noise `0.55`:
 
@@ -139,7 +160,24 @@ Full data: [`results/benchmark.csv`](results/benchmark.csv)
 
 ---
 
-## 🚀 Run locally
+## ✨ Feature Matrix
+
+| Feature | v6 behaviour |
+|---|---|
+| 🎬 Live dashboard | Real-time beliefs and information-theoretic metrics |
+| 🕸️ Graph topologies | Isolated, ring, star, complete |
+| 🎚️ Public controls | Bounded topology, noise, and coupling |
+| 🛡️ Control safety | Rate-limited experiment restarts |
+| 💾 State handoff | Atomic JSON publication between processes |
+| ❤️ Health check | `GET /health` returns service status and version |
+| 🐳 Deployment | Docker image on Render |
+| 🎲 Reproducibility | Explicit seeds and benchmark CSV |
+
+---
+
+## 🚀 Run It
+
+### 1️⃣ Install and launch
 
 ```bash
 pip install -r requirements.txt
@@ -147,6 +185,8 @@ python run.py
 ```
 
 Open <http://localhost:5000>.
+
+### 2️⃣ Configure the experiment
 
 Optional environment variables:
 
@@ -160,7 +200,7 @@ SEED
 PORT
 ```
 
-## ✅ Tests and benchmark
+### 3️⃣ Verify
 
 ```bash
 pip install -r requirements-dev.txt
@@ -182,9 +222,11 @@ Render builds the Docker image described by `render.yaml` and serves the Flask-S
 
 The public demo uses Render's free plan. Free services may sleep after inactivity, so the first visit can take longer while the service wakes. An external cron ping to `/health` can reduce cold-start delay for portfolio demos; it is not part of the scientific model.
 
+**Live demo:** <https://emergencelab.onrender.com>
+
 ---
 
-## 🗂 Repository structure
+## 🗂️ Repository Structure
 
 ```text
 EmergenceLab/
@@ -216,11 +258,15 @@ EmergenceLab is a focused model of decentralized belief formation: synthetic obs
 
 ---
 
-## 👤 Author
+<div align="center">
+
+### 👤 Author
 
 **Ahmed Zarai**  
 Electrical & Computer Engineer — computer vision, robotics perception, real-time systems.
 
-## 📜 License
+*Curiosity, measured carefully.*
 
-MIT — see [`LICENSE.txt`](LICENSE.txt).
+**License:** MIT — see [`LICENSE.txt`](LICENSE.txt).
+
+</div>
