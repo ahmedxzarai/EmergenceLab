@@ -1,106 +1,55 @@
+"""EmergenceLab v8 production entry point.
 
-
-# =============================================================================
-# 🛡️ EmergenceLab v6
-# Self-Organizing Multi-Agent Intelligence
-# Entropy Constraints • Stochastic Uncertainty
-# -----------------------------------------------------------------------------
-# File    : run.py (Production Entry Point)
-# Author  : AHMED ZARAI
-# Role    : System Bootstrapper (Multiprocessing Engine + Real-Time Dashboard)
-# =============================================================================
-
-# -----------------------------------------------------------------------------
-# 📦 Standard Library
-# -----------------------------------------------------------------------------
+A daemon process advances the simulation and atomically publishes snapshots;
+the main process serves the Flask-SocketIO dashboard.
+"""
+import logging
 import multiprocessing
 import os
+import signal
 
-# -----------------------------------------------------------------------------
-# 🧠 Core Experiment Engine
-# -----------------------------------------------------------------------------
-from experiments.run_experiment import run
+from simulation.trainer import Trainer
+from visualization.websocket import app, socketio, start_watcher
 
-# -----------------------------------------------------------------------------
-# 🌐 Real-Time Visualization Layer (Flask-SocketIO)
-# -----------------------------------------------------------------------------
-from visualization.websocket import socketio, app
+logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
+logger = logging.getLogger("EmergenceLab")
 
-# -----------------------------------------------------------------------------
-# 📊 Observability Layer (Structured Research Logger)
-# -----------------------------------------------------------------------------
-from utils.logger import setup_logger
 
-# =============================================================================
-# 🔎 Initialize Research-Grade Logger
-# =============================================================================
-logger = setup_logger()
+def _run_simulation():
+    Trainer().train()
 
-# =============================================================================
-# 🚀 Main System Orchestration
-# =============================================================================
+
 def main():
-    """
-    EmergenceLab v6 — Production Execution Pipeline
+    logger.info("Initializing EmergenceLab v8")
+    sim_process = multiprocessing.Process(target=_run_simulation, daemon=True)
+    sim_process.start()
 
-    Responsibilities:
-    1. Launch background multi-agent entropy simulation (Isolated Process)
-    2. Start real-time WebSocket dashboard server (Main Process)
-    3. Ensure graceful shutdown & crash logging across both layers
-    """
+    def _shutdown(signum, frame):
+        raise KeyboardInterrupt
 
-    logger.info("CORE: Initializing EmergenceLab v6 Research Pipeline")
-
+    # Docker/Render send SIGTERM; route it through the cleanup path so the
+    # simulation child is terminated instead of orphaned.
+    signal.signal(signal.SIGTERM, _shutdown)
+    signal.signal(signal.SIGINT, _shutdown)
+    logger.info("Simulation process started (PID: %s)", sim_process.pid)
+    start_watcher()
     try:
-        # ---------------------------------------------------------------------
-        # 🧠 Phase I — Launch Simulation Engine (Isolated Process)
-        # ---------------------------------------------------------------------
-        # Using Multiprocessing ensures the simulation and the web server
-        # don't fight for the same CPU thread, preventing dashboard lag.
-        # ---------------------------------------------------------------------
-        sim_process = multiprocessing.Process(
-            target=run,
-            daemon=True
-        )
-        sim_process.start()
-
-        logger.info(f"CORE: Simulation Engine started in isolated process (PID: {sim_process.pid})")
-
-        # ---------------------------------------------------------------------
-        # 🌐 Phase II — Launch Real-Time Cognitive Dashboard
-        # ---------------------------------------------------------------------
-        # host="0.0.0.0" → Required for Render / Docker cloud deployment
-        # port=10000     → Standard Render port (or keep 5000)
-        # ---------------------------------------------------------------------
-        logger.info("UI: Launching Real-Time Cognitive Dashboard on Cloud Interface")
-
         socketio.run(
             app,
             host="0.0.0.0",
-            port=int(os.environ.get("PORT", 5000)), # Flex for Render's dynamic port
+            port=int(os.environ.get("PORT", "5000")),
             use_reloader=False,
             log_output=False,
-            allow_unsafe_werkzeug=True
+            allow_unsafe_werkzeug=True,
         )
-
     except KeyboardInterrupt:
-        logger.warning(
-            "CORE: Manual interruption detected. Initiating graceful shutdown..."
-        )
-
-    except Exception as e:
-        logger.error(f"FATAL: System crash detected: {e}")
-
+        logger.warning("Manual interruption; shutting down")
     finally:
-        # Cleanup: Ensure the simulation process dies when the web server does
-        if 'sim_process' in locals() and sim_process.is_alive():
+        if sim_process.is_alive():
             sim_process.terminate()
-            logger.info("CORE: Simulation process cleaned up.")
-        
-        logger.info("CORE: EmergenceLab v6 process terminated.")
+            sim_process.join(timeout=5)
+        logger.info("EmergenceLab v8 terminated")
 
-# =============================================================================
-# 🏁 Entry Guard
-# =============================================================================
+
 if __name__ == "__main__":
     main()

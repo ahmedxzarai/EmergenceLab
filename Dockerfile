@@ -1,65 +1,24 @@
-# =============================================================================
-# 🛡️ EmergenceLab v5
-# Dockerfile — Production Research Environment
-# Base Image : Python 3.11 (Slim)
-# Purpose    : Real-Time Multi-Agent Simulation + Cognitive Dashboard
-# =============================================================================
+FROM python:3.12-slim
 
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PORT=5000
 
-# -----------------------------------------------------------------------------
-# 🐍 Base Runtime
-# -----------------------------------------------------------------------------
-FROM python:3.11-slim
-
-
-# -----------------------------------------------------------------------------
-# ⚙️ System Dependencies
-# High-concurrency networking support (eventlet / async stack)
-# -----------------------------------------------------------------------------
-RUN apt-get update && apt-get install -y \
-    libevent-dev \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
-
-
-# -----------------------------------------------------------------------------
-# 📂 Application Workspace
-# -----------------------------------------------------------------------------
 WORKDIR /app
 
-
-# -----------------------------------------------------------------------------
-# 📦 Install Python Dependencies
-# -----------------------------------------------------------------------------
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-
-# -----------------------------------------------------------------------------
-# 🧠 Copy Project Source Code
-# -----------------------------------------------------------------------------
 COPY . .
 
+RUN useradd --create-home --uid 10001 emergencelab \
+    && mkdir -p /app/results \
+    && chown -R emergencelab:emergencelab /app
+USER emergencelab
 
-# -----------------------------------------------------------------------------
-# 📊 Runtime Configuration
-# -----------------------------------------------------------------------------
-# Ensures logs stream directly to Render / Docker console
-ENV PYTHONUNBUFFERED=1
-
-
-# -----------------------------------------------------------------------------
-# 🌐 Exposed Service Port
-# -----------------------------------------------------------------------------
 EXPOSE 5000
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD python -c "import os,urllib.request; urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('PORT','5000')}/health\", timeout=4)"
 
-# -----------------------------------------------------------------------------
-# 🚀 Launch Research Pipeline
-# -----------------------------------------------------------------------------
 CMD ["python", "-u", "run.py"]
-
-
-# =============================================================================
-# End of Docker Configuration
-# =============================================================================

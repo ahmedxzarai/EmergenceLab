@@ -2,29 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>EmergenceLab v6 | Decentralized Belief Dynamics</title>
+    <title>EmergenceLab v8 | Decentralized Belief Dynamics</title>
 
     <!-- Fonts & Libraries -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js">    const noiseEl=document.getElementById("noise"), couplingEl=document.getElementById("coupling");
-    noiseEl.oninput=()=>document.getElementById("noiseOut").textContent=Number(noiseEl.value).toFixed(2);
-    couplingEl.oninput=()=>document.getElementById("couplingOut").textContent=Number(couplingEl.value).toFixed(2);
-    document.getElementById("applyBtn").onclick=async()=>{
-        const msg=document.getElementById("controlMsg"); msg.textContent="Applying…";
-        const r=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topology:document.getElementById("topology").value,noise_level:Number(noiseEl.value),coupling_alpha:Number(couplingEl.value),reset:true})});
-        msg.textContent=r.ok?"Experiment restarted":"Wait a moment and retry";
-        entropyHistory=[]; connectivityHistory=[];
-    };
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">setInterval(()=>{if(lastUpdateAt&&Date.now()-lastUpdateAt>5000)document.getElementById("staleLine").textContent="⚠ Live snapshot stale (>5s); values above may not be current.";},1000);
 </script>
-    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js">    const noiseEl=document.getElementById("noise"), couplingEl=document.getElementById("coupling");
-    noiseEl.oninput=()=>document.getElementById("noiseOut").textContent=Number(noiseEl.value).toFixed(2);
-    couplingEl.oninput=()=>document.getElementById("couplingOut").textContent=Number(couplingEl.value).toFixed(2);
-    document.getElementById("applyBtn").onclick=async()=>{
-        const msg=document.getElementById("controlMsg"); msg.textContent="Applying…";
-        const r=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topology:document.getElementById("topology").value,noise_level:Number(noiseEl.value),coupling_alpha:Number(couplingEl.value),reset:true})});
-        msg.textContent=r.ok?"Experiment restarted":"Wait a moment and retry";
-        entropyHistory=[]; connectivityHistory=[];
-    };
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js">setInterval(()=>{if(lastUpdateAt&&Date.now()-lastUpdateAt>5000)document.getElementById("staleLine").textContent="⚠ Live snapshot stale (>5s); values above may not be current.";},1000);
 </script>
 
     <!-- ==============================
@@ -114,7 +98,7 @@
             font-size: 0.7rem; transition: 0.2s;
         }
         button#downloadBtn:hover { background: #fff; }
-            .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+            .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
         .kpi{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);border-radius:14px;padding:12px}
         .kpi small{display:block;color:#8fa3bf;letter-spacing:1.5px;font-size:.62rem}.kpi strong{font-size:1.25rem;color:#fff}
         .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;border:1px solid rgba(0,245,212,.25);background:rgba(0,245,212,.05);border-radius:16px;padding:14px;margin:14px 0}
@@ -133,7 +117,7 @@
 <div class="wrapper">
     <header>
         <div>
-            <h1>EMERGENCE<span style="color:#00f5d4">LAB</span> v6</h1>
+            <h1>EMERGENCE<span style="color:#00f5d4">LAB</span> v8</h1>
             <div class="metrics">
                 <div id="entropyVal">Entropy: 0.000</div>
                 <div id="connVal">Connectivity: 0.000</div>
@@ -152,12 +136,27 @@
             <div class="kpi"><small>PAIRWISE KL</small><strong id="kKl">0.000</strong></div>
             <div class="kpi"><small>ACCURACY</small><strong id="kAcc">0%</strong></div>
             <div class="kpi"><small>CONSENSUS</small><strong id="kCons">0%</strong></div>
+            <div class="kpi"><small>BRIER SCORE ↓</small><strong id="kBrier">0.000</strong></div>
+            <div class="kpi"><small>LOG LOSS ↓</small><strong id="kLogLoss">0.000</strong></div>
+            <div class="kpi"><small>CONFIDENCE / MARGIN</small><strong id="kConf">—</strong></div>
+            <div class="kpi"><small>JS DISAGREEMENT</small><strong id="kJs">0.000</strong></div>
+            <div class="kpi"><small>STATE CHANGES / FIRST RECOVERY</small><strong id="kRecovery">0 / —</strong></div>
+            <div class="kpi"><small>INDIVIDUAL / POPULATION ECE ↓</small><strong id="kEce">—</strong></div>
+            <div class="kpi"><small>SUSTAINED RECOVERY (5 STEPS)</small><strong id="kSustained">—</strong></div>
+            <div class="kpi"><small>GRAPH CLUSTERING / PATH</small><strong id="kGraph">—</strong></div>
+            <div class="kpi"><small>HONEST ACCURACY</small><strong id="kHonest">—</strong></div>
+            <div class="kpi"><small>ADVERSARIES / FALSE CONSENSUS</small><strong id="kAdv">0 / 0%</strong></div>
+            <div class="kpi"><small>DYNAMIC REWIRES</small><strong id="kRewire">0</strong></div>
         </section>
-        <p class="explain">Each agent sees noisy local evidence and exchanges beliefs only with neighbours. Entropy measures uncertainty, KL measures disagreement, accuracy measures truth, and consensus measures agreement — agreement is not automatically truth.</p>
+        <p class="explain">Each agent sees noisy local evidence and exchanges beliefs only with neighbours. Entropy measures uncertainty, KL measures disagreement, accuracy measures truth, and consensus measures agreement — agreement is not automatically truth. Brier score and log loss grade calibration: confident and wrong is expensive. <strong>LIVE SIMULATION</strong> values below are cumulative since reset; completed benchmark results are separate files and are not live values.</p><p class="explain" id="configLine">Configuration: waiting for live snapshot…</p><p class="explain" id="staleLine" role="status"></p>
         <section class="controls" aria-label="Simulation controls">
-            <label>TOPOLOGY<select id="topology"><option>isolated</option><option selected>ring</option><option>star</option><option>complete</option></select></label>
+            <label>TOPOLOGY<select id="topology"><option>isolated</option><option selected>ring</option><option>star</option><option value="small_world">small world</option><option>complete</option></select></label>
             <label>NOISE <span id="noiseOut">0.35</span><input id="noise" type="range" min="0" max="0.8" step="0.05" value="0.35"></label>
-            <label>COUPLING <span id="couplingOut">0.35</span><input id="coupling" type="range" min="0" max="0.9" step="0.05" value="0.35"></label>
+            <label>INFERENCE<select id="inference" aria-label="Inference mode"><option value="log_linear">log-linear social</option><option value="hybrid">hybrid (exact prediction + social)</option><option value="exact_bayes">exact Bayes (isolated)</option></select></label>
+            <label>AGENTS<select id="agentMode" aria-label="Agent mode"><option value="homogeneous">homogeneous</option><option value="heterogeneous">heterogeneous</option></select></label>
+            <label>HETEROGENEITY <span id="hetOut">0.00</span><input id="heterogeneity" type="range" min="0" max="1" step="0.05" value="0" aria-label="Heterogeneity strength"></label>
+            <label>ADVERSARY FRACTION <span id="advOut">0.00</span><input id="adversary" type="range" min="0" max="0.5" step="0.05" value="0" aria-label="Synthetic adversary fraction"></label>
+            <label>DYNAMIC TOPOLOGY<select id="dynamic" aria-label="Dynamic topology"><option value="false">static</option><option value="true">dynamic rewiring</option></select></label><label>COUPLING <span id="couplingOut">0.35</span><input id="coupling" type="range" min="0" max="0.9" step="0.05" value="0.35"></label>
             <button id="applyBtn">Run experiment</button><span id="controlMsg"></span>
         </section>
         <div class="grid">
@@ -179,6 +178,16 @@
         </div>
     </div>
 
+    <section class="grid" aria-label="Scientific interpretation" style="margin-top:18px">
+        <div class="panel"><h2>RELIABILITY DIAGRAM — INDIVIDUAL AGENTS (LIVE)</h2><p class="explain">Mean confidence (x) vs observed correctness (y), equal-width bins; diagonal = perfect calibration. Empty bins are omitted from points, counts in tooltip/data.</p><div class="chart-box" style="inset:95px 18px 18px"><canvas id="cReliability"></canvas></div></div>
+        <div class="panel"><h2>CONSENSUS vs ACCURACY — LIVE HISTORY</h2><p class="explain">Share agreeing with modal decision vs share correct. Agreement can rise while truth does not.</p><div class="chart-box" style="inset:80px 18px 18px"><canvas id="cConsAcc"></canvas></div></div>
+        <div class="panel"><h2>FIRST-CROSSING vs SUSTAINED RECOVERY</h2><p class="explain" id="recoveryDetail">Waiting for a hidden-state transition. Sustained = accuracy ≥75% for 5 consecutive steps; censored events are not completed recoveries.</p></div>
+        <div class="panel"><h2>TOPOLOGY & CONFIGURATION TRANSPARENCY</h2><p class="explain" id="topologyDetail">Waiting for live graph metrics…</p><p class="explain">Benchmark topology comparisons are completed experiments in <code>results/benchmark_v8_summary.csv</code>, distinct from this live run.</p></div>
+    </section>
+    <section class="grid" aria-label="Agent inspector" style="margin-top:18px">
+        <div class="panel"><h2>AGENT INSPECTOR — LIVE PROFILES</h2><p class="explain">Per-agent decision, confidence, noise, trust, stubbornness, expertise. Synthetic adversaries are labelled; simulation condition only.</p><div id="agentInspector" role="table" aria-label="Agent profiles" style="overflow:auto;max-height:260px;font-size:12px">Waiting for live snapshot…</div></div>
+        <div class="panel"><h2>ADVERSARY & HETEROGENEITY — LIVE</h2><p class="explain" id="advDetail">No synthetic adversaries in current live configuration.</p><p class="explain">Completed phase-transition results are in <code>results/benchmark_v8_summary.csv</code>, distinct from this live run.</p></div>
+    </section>
     <footer>
         <span>Decentralized beliefs • noisy observations • neighbour communication</span>
         <button id="downloadBtn">Export Session CSV</button>
@@ -214,7 +223,7 @@
     const socket = io({
     transports: ["websocket", "polling"]
                       });
-    let charts={}, entropyHistory=[], connectivityHistory=[], lastData=null;
+    let charts={}, entropyHistory=[], connectivityHistory=[], brierHistory=[], logLossHistory=[], consensusHistory=[], accuracyHistory=[], lastData=null,lastUpdateAt=0;
     const agentColors=["#00F5D4","#FF3CAC","#FFD166","#9B5DE5","#00BBF9","#F15BB5","#06D6A0","#EF476F"];
     const baseOptions={responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{display:false},grid:{display:false}},y:{ticks:{color:"#888",font:{size:9}},grid:{color:"rgba(255,255,255,0.03)"}}}};
 
@@ -237,13 +246,38 @@
         document.getElementById("kKl").textContent=(data.kl??0).toFixed(3);
         document.getElementById("kAcc").textContent=Math.round((data.accuracy??0)*100)+"%";
         document.getElementById("kCons").textContent=Math.round((data.consensus??0)*100)+"%";
+        document.getElementById("kBrier").textContent=(data.brier_score??0).toFixed(3);
+        document.getElementById("kLogLoss").textContent=(data.log_loss??0).toFixed(3);
+        document.getElementById("kConf").textContent=Math.round((data.confidence??0)*100)+"% / "+(data.belief_margin??0).toFixed(2);
+        document.getElementById("kJs").textContent=(data.js_divergence??0).toFixed(3);
+        document.getElementById("kRecovery").textContent=(data.state_change_count??0)+" / "+(data.mean_recovery_steps==null?"—":data.mean_recovery_steps.toFixed(1)+" steps");
+        const cal=data.calibration||{}, rec=data.recovery||{}, gm=data.graph_metrics||{};
+        const ie=cal.individual_agent?.ece, pe=cal.population_mean_belief?.ece;
+        document.getElementById("kEce").textContent=(ie==null?"—":ie.toFixed(3))+" / "+(pe==null?"—":pe.toFixed(3));
+        const sus=rec.sustained||{};
+        document.getElementById("kSustained").textContent=(sus.mean_steps_conditional==null?"—":sus.mean_steps_conditional.toFixed(1)+" steps")+" · censored "+(sus.censored_count??0);
+        document.getElementById("kGraph").textContent=(gm.clustering_coefficient??0).toFixed(2)+" / "+(gm.mean_shortest_path_largest_component==null?"—":gm.mean_shortest_path_largest_component.toFixed(2));
+        document.getElementById("configLine").textContent="Live configuration: "+JSON.stringify(data.config||{});
+        document.getElementById("kHonest").textContent=data.honest_accuracy==null?"—":Math.round(data.honest_accuracy*100)+"%";
+        document.getElementById("kAdv").textContent=(data.adversary_count??0)+" / "+Math.round((data.false_consensus_share??0)*100)+"%";
+        document.getElementById("kRewire").textContent=data.dynamic_rewire_count??0;
+        document.getElementById("advDetail").textContent=(data.adversary_count?`Synthetic adversaries: ${data.adversary_count}, false target S${data.adversary_target_state}, false-consensus share ${Math.round((data.false_consensus_share??0)*100)}%, honest accuracy ${data.honest_accuracy==null?"—":Math.round(data.honest_accuracy*100)+"%."}`:"No synthetic adversaries in current live configuration.")+` Agent mode ${data.config?.agent_mode||"homogeneous"}, heterogeneity ${data.config?.heterogeneity_strength??0}, dynamic topology ${data.config?.dynamic_topology?"on":"off"}.`;
+        document.getElementById("agentInspector").innerHTML="<table style='width:100%;border-collapse:collapse'><tr><th>Agent</th><th>Decision</th><th>Conf</th><th>Noise</th><th>Trust</th><th>Stubborn</th><th>Expertise</th><th>Role</th></tr>"+data.beliefs.map(b=>`<tr style="color:${b.is_adversary?"#ff3cac":"#e6f1ff"}"><td>${b.agent}</td><td>S${b.decision??"—"}</td><td>${Math.round((b.confidence??0)*100)}%</td><td>${(b.noise??0).toFixed(2)}</td><td>${(b.trust??1).toFixed(2)}</td><td>${(b.stubbornness??0).toFixed(2)}</td><td>${(b.expertise??1).toFixed(2)}</td><td>${b.is_adversary?"synthetic adversary":"honest"}</td></tr>`).join("")+"</table>";
+        document.getElementById("recoveryDetail").textContent=`Transitions ${rec.transition_count??0}; first-crossing recovered ${rec.first_crossing?.recovered_count??0}, censored ${rec.first_crossing?.censored_count??0}; sustained recovered ${sus.recovered_count??0}, censored ${sus.censored_count??0}; threshold ${rec.threshold??0.75}, window ${rec.sustained_window??5}. Conditional means exclude censored events.`;
+        document.getElementById("topologyDetail").textContent=`Live topology ${data.config?.topology||"—"}; edges ${gm.edge_count??"—"}; mean degree ${(gm.degree_mean??0).toFixed(2)}; clustering ${(gm.clustering_coefficient??0).toFixed(3)}; connected ${gm.connected?"yes":"no"}; components ${gm.component_count??"—"}.`;
+        lastUpdateAt=Date.now(); document.getElementById("staleLine").textContent="";
 
         const phaseEl=document.getElementById("phaseVal");
         if(entropy<0.4){ phaseEl.textContent="Phase: Stabilizing"; phaseEl.style.color="#00f5d4"; }
         else{ phaseEl.textContent="Phase: High Flux"; phaseEl.style.color="#ff3cac"; }
 
-        entropyHistory.push(entropy); connectivityHistory.push(data.connectivity??0);
-        if(entropyHistory.length>60){ entropyHistory.shift(); connectivityHistory.shift(); }
+        entropyHistory.push(entropy); connectivityHistory.push(data.connectivity??0); brierHistory.push(data.brier_score??0); logLossHistory.push(data.log_loss??0); consensusHistory.push(data.consensus??0); accuracyHistory.push(data.accuracy??0);
+        if(entropyHistory.length>60){ entropyHistory.shift(); connectivityHistory.shift(); brierHistory.shift(); logLossHistory.shift(); consensusHistory.shift(); accuracyHistory.shift(); }
+        const bins=(cal.individual_agent?.reliability_bins||[]).filter(b=>b.count>0).map(b=>({x:b.mean_forecast,y:b.observed_frequency,count:b.count}));
+        if(!charts.cReliability){charts.cReliability=new Chart(document.getElementById("cReliability"),{type:"scatter",data:{datasets:[{label:"Reliability bins",data:bins,backgroundColor:"#00f5d4"},{label:"Perfect calibration",type:"line",data:[{x:0,y:0},{x:1,y:1}],borderColor:"#ff3cac",pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{min:0,max:1,title:{display:true,text:"Mean confidence",color:"#b8c7dd"},ticks:{color:"#888"}},y:{min:0,max:1,title:{display:true,text:"Observed correctness",color:"#b8c7dd"},ticks:{color:"#888"}}},plugins:{legend:{labels:{color:"#e6f1ff"}}}}});}
+        else{charts.cReliability.data.datasets[0].data=bins;charts.cReliability.update("none");}
+        if(!charts.cConsAcc){charts.cConsAcc=new Chart(document.getElementById("cConsAcc"),{type:"line",data:{labels:new Array(60).fill(0),datasets:[{label:"Consensus",data:consensusHistory,borderColor:"#00f5d4",pointRadius:0},{label:"Accuracy",data:accuracyHistory,borderColor:"#ffd166",pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{title:{display:true,text:"Recent live steps",color:"#b8c7dd"},ticks:{display:false}},y:{min:0,max:1,title:{display:true,text:"Share of agents",color:"#b8c7dd"},ticks:{color:"#888"}}},plugins:{legend:{labels:{color:"#e6f1ff"}}}}});}
+        else{charts.cConsAcc.data.datasets[0].data=consensusHistory;charts.cConsAcc.data.datasets[1].data=accuracyHistory;charts.cConsAcc.update("none");}
 
         // Panel 1: Entropy Line Chart
         if(!charts.c1){
@@ -282,8 +316,8 @@
     function updateNetworkData(data){
         if(!data.beliefs) return;
         if(nodes.length===0){
-            nodes=data.beliefs.map((b,i)=>({id:i,label:b.agent,beliefs:b.belief,x:Math.random()*netCanvas.width,y:Math.random()*netCanvas.height,vx:0,vy:0}));
-        } else { data.beliefs.forEach((b,i)=>{if(nodes[i]) nodes[i].beliefs=b.belief;}); }
+            nodes=data.beliefs.map((b,i)=>({id:i,label:b.agent,adv:!!b.is_adversary,beliefs:b.belief,x:Math.random()*netCanvas.width,y:Math.random()*netCanvas.height,vx:0,vy:0}));
+        } else { data.beliefs.forEach((b,i)=>{if(nodes[i]){nodes[i].beliefs=b.belief;nodes[i].adv=!!b.is_adversary;}}); }
         edges=[];
         const adj=data.adjacency||[];
         for(let i=0;i<nodes.length;i++){
@@ -310,7 +344,7 @@
     function drawNetwork(){
         netCtx.clearRect(0,0,netCanvas.width,netCanvas.height);
         edges.forEach(e=>{ const n1=nodes[e.a],n2=nodes[e.b]; if(e.weight<0.2)return; netCtx.beginPath(); netCtx.moveTo(n1.x,n1.y); netCtx.lineTo(n2.x,n2.y); netCtx.strokeStyle=`rgba(0,245,212,${e.weight*0.2})`; netCtx.lineWidth=e.weight*2; netCtx.stroke(); });
-        nodes.forEach((n,i)=>{ const col=agentColors[i%agentColors.length]; netCtx.beginPath(); netCtx.arc(n.x,n.y,8,0,Math.PI*2); netCtx.fillStyle=col; netCtx.shadowBlur=15; netCtx.shadowColor=col; netCtx.fill(); netCtx.shadowBlur=0; });
+        nodes.forEach((n,i)=>{ const col=n.adv?"#ff3cac":agentColors[i%agentColors.length]; netCtx.beginPath(); netCtx.arc(n.x,n.y,n.adv?10:8,0,Math.PI*2); netCtx.fillStyle=col; netCtx.shadowBlur=15; netCtx.shadowColor=col; netCtx.fill(); netCtx.shadowBlur=0; if(n.adv){netCtx.strokeStyle="#fff";netCtx.lineWidth=2;netCtx.stroke();} netCtx.fillStyle="#e6f1ff"; netCtx.font="9px sans-serif"; netCtx.fillText(n.label,n.x+10,n.y+3); });
     }
 
     function loop(){ solvePhysics(); drawNetwork(); requestAnimationFrame(loop); }
@@ -319,21 +353,24 @@
     // Export CSV
     document.getElementById("downloadBtn").onclick=()=>{
         if(!lastData) return;
-        let csv="Step,Entropy,Connectivity\n";
-        entropyHistory.forEach((e,i)=>csv+=`${i},${e},${connectivityHistory[i]}\n`);
+        let csv="Step,Entropy,Connectivity,BrierScore,LogLoss,Consensus,Accuracy\n";
+        entropyHistory.forEach((e,i)=>csv+=`${i},${e},${connectivityHistory[i]},${brierHistory[i]},${logLossHistory[i]},${consensusHistory[i]},${accuracyHistory[i]}\n`);
         const blob=new Blob([csv],{type:"text/csv"});
         const url=URL.createObjectURL(blob);
         const a=document.createElement("a"); a.href=url; a.download="emergencelab_data.csv"; a.click();
     };
-    const noiseEl=document.getElementById("noise"), couplingEl=document.getElementById("coupling");
+    const noiseEl=document.getElementById("noise"), couplingEl=document.getElementById("coupling"), hetEl=document.getElementById("heterogeneity"), advEl=document.getElementById("adversary");
+    hetEl.oninput=()=>document.getElementById("hetOut").textContent=Number(hetEl.value).toFixed(2);
+    advEl.oninput=()=>document.getElementById("advOut").textContent=Number(advEl.value).toFixed(2);
     noiseEl.oninput=()=>document.getElementById("noiseOut").textContent=Number(noiseEl.value).toFixed(2);
     couplingEl.oninput=()=>document.getElementById("couplingOut").textContent=Number(couplingEl.value).toFixed(2);
     document.getElementById("applyBtn").onclick=async()=>{
         const msg=document.getElementById("controlMsg"); msg.textContent="Applying…";
-        const r=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topology:document.getElementById("topology").value,noise_level:Number(noiseEl.value),coupling_alpha:Number(couplingEl.value),reset:true})});
-        msg.textContent=r.ok?"Experiment restarted":"Wait a moment and retry";
-        entropyHistory=[]; connectivityHistory=[];
+        const r=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topology:document.getElementById("topology").value,noise_level:Number(noiseEl.value),coupling_alpha:Number(couplingEl.value),inference_mode:document.getElementById("inference").value,agent_mode:document.getElementById("agentMode").value,heterogeneity_strength:Number(hetEl.value),adversary_fraction:Number(advEl.value),dynamic_topology:document.getElementById("dynamic").value==="true",reset:true})});
+        msg.textContent=r.ok?"Experiment restarted":"Rejected — exact Bayes needs isolated/homogeneous/no adversary/static; otherwise wait and retry";
+        entropyHistory=[]; connectivityHistory=[]; brierHistory=[]; logLossHistory=[]; consensusHistory=[]; accuracyHistory=[];
     };
+setInterval(()=>{if(lastUpdateAt&&Date.now()-lastUpdateAt>5000)document.getElementById("staleLine").textContent="⚠ Live snapshot stale (>5s); values above may not be current.";},1000);
 </script>
 </body>
 </html>

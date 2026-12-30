@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-12-30T02:49:13.945472+00:00",
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39"
+  },
+  "core_seeds": 20,
+  "phase_seeds": 20,
+  "robust_seeds": 20,
+  "steps": 300,
+  "design": "core topology x noise; phase coupling x adversary; heterogeneity x dynamic; inference exact/loglinear/hybrid; adversary OFAT; run=replicate; bootstrap 2000 run-level; calibration burn-in 50; tail final 50",
+  "baseline": {
+    "num_agents": 16,
+    "num_states": 8,
+    "noise_level": 0.35,
+    "coupling_alpha": 0.35,
+    "forgetting_rate": 0.01,
+    "topology": "ring",
+    "communication": true,
+    "small_world_degree": 4,
+    "small_world_rewiring": 0.25,
+    "inference_mode": "log_linear",
+    "state_change_probability": 0.01,
+    "recovery_accuracy_threshold": 0.75,
+    "recovery_sustained_window": 5,
+    "agent_mode": "homogeneous",
+    "heterogeneity_strength": 0.0,
+    "adversary_fraction": 0.0,
+    "adversary_strength": 0.8,
+    "adversary_strategy": "fixed_false",
+    "dynamic_topology": false,
+    "dynamic_rewire_interval": 25,
+    "dynamic_rewire_probability": 0.1
+  }
+}
