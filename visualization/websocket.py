@@ -179,6 +179,19 @@ def control():
     return jsonify(status="accepted", control=payload)
 
 
+@app.route("/api/snapshot")
+def snapshot():
+    """Latest atomically published simulation snapshot (dashboard polling)."""
+    try:
+        with open(DATA_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return jsonify(error="snapshot unavailable"), 503
+    response = jsonify(data)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/")
 def index():
     return render_template("index.html")

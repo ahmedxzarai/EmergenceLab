@@ -12,16 +12,22 @@ neighbours. Building on EmergenceLab v7.1 (calibration, recovery, canonical
 small-world topology), v8 adds heterogeneous agent profiles (noise, trust,
 stubbornness, expertise), a labelled synthetic-adversary condition broadcasting
 toward a false target state, dynamic topology rewiring, and a hybrid inference
-mode (exact transition prediction plus log-linear social aggregation). Across
-980 independent simulation runs we find a sharp false-consensus phase
+mode (exact transition prediction plus log-linear social aggregation). 
+Across 980 independent simulation runs we find a sharp false-consensus phase
 transition: at social coupling α=0.9 with 25% synthetic adversaries, false
 consensus reaches 94.8% and honest accuracy collapses to 1.7%, whereas at
-α=0.15 the same adversary fraction leaves honest accuracy at 95.8%. Coupling
-strength, not adversary count alone, is the tipping variable in this model.
+α=0.15 the same adversary fraction leaves honest accuracy at 95.8%. Coupling strength, not adversary count alone, is the tipping variable in this model.
+
 Heterogeneity monotonically costs accuracy; dynamic rewiring is near-neutral;
 hybrid inference improves over log-linear social updating; exact Bayesian
 filtering (isolated) remains best calibrated. All results are properties of
 this update rule and parameter regime, not claims about real populations.
+
+<br>
+
+---
+
+<br>
 
 ## 1. Question
 
@@ -31,6 +37,12 @@ truth — and can a lying minority manufacture that consensus?**
 Sub-questions: How do coupling, adversary fraction, heterogeneity, dynamic
 topology, and inference mode move consensus, accuracy, calibration, and
 recovery after hidden-state changes?
+
+<br>
+
+---
+
+<br>
 
 ## 2. Model
 
@@ -62,6 +74,12 @@ Dynamic topology optionally rewires each existing edge with probability $p$
 every $T$ steps, preserving edge count and symmetry, preventing
 self-loops/duplicates. Connectivity is not guaranteed and is reported.
 
+<br>
+
+---
+
+<br>
+
 ## 3. Metrics
 
 Consensus = modal-decision share. Accuracy = share correct; honest accuracy
@@ -73,10 +91,18 @@ first-crossing and sustained (5 consecutive steps) time to accuracy ≥0.75,
 with right-censoring counted and excluded from conditional means. Disagreement:
 entropy, pairwise KL, Jensen–Shannon divergence, mutual information.
 
+<br>
+
+---
+
+<br>
+
 ## 4. Experimental design
 
 980 independent runs, 300 steps, 16 agents, calibration burn-in 50, tail final
-50 steps. Core: topology×noise factorial (20 seeds/cell). Phase: coupling
+50 steps.
+
+Core: topology×noise factorial (20 seeds/cell). Phase: coupling
 {0, 0.15, 0.35, 0.6, 0.9} × adversary fraction {0, 0.125, 0.25, 0.375} on
 ring at noise 0.35 (20 seeds/cell). Heterogeneity {0, 0.4, 0.8} × dynamic
 {off, on}. Inference: exact-Bayes isolated, log-linear isolated/ring, hybrid
@@ -86,18 +112,36 @@ deterministic 2000-resample run-level bootstrap CIs; paired effects use
 same-seed differences. Full schema, seeds, timestamps, and versions are in
 `results/benchmark_v8_runs.csv` and `results/experiment_config_v8.json`.
 
+<br>
+
+---
+
+<br>
+
 ## 5. Results
+
+<br>
 
 ### 5.1 False-consensus phase transition
 
+<br>
+
 <div align="center">
-  <img src="figures/phase_transition.png" width="820" alt="WITSMITH phase-transition heatmap of honest-agent accuracy across social coupling and synthetic adversary fraction">
-  <br><em>Figure 1 — The false-consensus cliff: honest accuracy across coupling × adversary fraction.</em>
+  <img src="figures/phase_transition.png" width="640" alt="Phase-transition heatmap of honest-agent accuracy across social coupling and synthetic adversary fraction">
+  <br>
+  <sub><em>Figure 1 — The false-consensus cliff: honest accuracy across coupling × adversary fraction.</em></sub>
 </div>
+
+<br>
+<br>
+
 <div align="center">
-  <img src="figures/false_consensus.png" width="820" alt="Consensus, honest accuracy and false-consensus share as social coupling rises at 25 percent synthetic adversaries">
-  <br><em>Figure 2 — At 25% adversaries, strong coupling manufactures consensus.</em>
+  <img src="figures/false_consensus.png" width="640" alt="Consensus, honest accuracy and false-consensus share as social coupling rises at 25 percent synthetic adversaries">
+  <br>
+  <sub><em>Figure 2 — At 25% adversaries, strong coupling manufactures consensus.</em></sub>
 </div>
+
+<br>
 
 | Coupling | Adversaries | Consensus | Honest accuracy | False share | ECE | Sustained-recovery rate |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -114,12 +158,19 @@ into an attractor. Note the consensus paradox: intermediate coupling shows
 *lower* consensus (honest/adversary blocs split) before high coupling produces
 near-total false consensus.
 
+<br>
+
 ### 5.2 Inference comparison
 
+<br>
+
 <div align="center">
-  <img src="figures/consensus_accuracy.png" width="820" alt="Consensus and accuracy by topology at noise 0.35">
-  <br><em>Figure 3 — Agreement is not truth: consensus and accuracy by topology.</em>
+  <img src="figures/consensus_accuracy.png" width="640" alt="Consensus and accuracy by topology at noise 0.35">
+  <br>
+  <sub><em>Figure 3 — Agreement is not truth: consensus and accuracy by topology.</em></sub>
 </div>
+
+<br>
 
 Exact-Bayes isolated: accuracy 0.9588, ECE 0.0198. Log-linear isolated
 (no forgetting): 0.8488, ECE 0.1544 — transition prediction matters. Hybrid
@@ -128,12 +179,19 @@ log-linear ring (0.9467, 0.0845, 9.56) on every headline metric while keeping
 social exchange. Hybrid is not exact filtering once social aggregation and
 forgetting apply; it is exact prediction plus approximate social update.
 
+<br>
+
 ### 5.3 Heterogeneity and dynamic topology
 
+<br>
+
 <div align="center">
-  <img src="figures/heterogeneity_dynamic.png" width="820" alt="Accuracy across heterogeneity strength for static and dynamic topology">
-  <br><em>Figure 4 — Heterogeneity costs accuracy; dynamic rewiring is near-neutral.</em>
+  <img src="figures/heterogeneity_dynamic.png" width="640" alt="Accuracy across heterogeneity strength for static and dynamic topology">
+  <br>
+  <sub><em>Figure 4 — Heterogeneity costs accuracy; dynamic rewiring is near-neutral.</em></sub>
 </div>
+
+<br>
 
 Accuracy falls monotonically with heterogeneity (0.9467 → 0.9371 → 0.9246)
 and ECE worsens (0.0298 → 0.0377). Dynamic rewiring changes accuracy by
@@ -144,12 +202,19 @@ near-neutral (0.926). Rotating targets behave like fixed targets (honest
 0.927); weak adversaries (strength 0.4) are far less damaging (honest 0.947,
 false share 0.075).
 
+<br>
+
 ### 5.4 Calibration
 
+<br>
+
 <div align="center">
-  <img src="figures/calibration_reliability.png" width="820" alt="Individual-agent calibration reliability by topology at noise 0.35">
-  <br><em>Figure 5 — Confidence, examined: individual-agent reliability at noise 0.35.</em>
+  <img src="figures/calibration_reliability.png" width="640" alt="Individual-agent calibration reliability by topology at noise 0.35">
+  <br>
+  <sub><em>Figure 5 — Confidence, examined: individual-agent reliability at noise 0.35.</em></sub>
 </div>
+
+<br>
 
 Core ring/noise-0.35 individual ECE is 0.0295–0.0298 across connected
 topologies vs 0.0217 isolated: communication still worsens individual
@@ -158,16 +223,31 @@ calibration while raising consensus, replicating the v7.1 bounded finding at
 (ECE 0.884 in the false-consensus cell): the crowd is confident, agreed, and
 wrong.
 
+<br>
+
+---
+
+<br>
+
 ## 6. Discussion
 
-The mechanism is double-counting plus amplification. Log-linear aggregation
+The mechanism is double-counting plus amplification.
+
+Log-linear aggregation
 treats neighbour beliefs as fresh evidence; at high coupling the adversary's
 repeated false broadcast is re-ingested through many paths until it dominates
 local likelihoods. Weak coupling acts as a firewall: honest agents weight
 their own observations enough that false share stays near the adversary share
-itself. Practical reading, inside this model only: cap social weight, keep
+itself. 
+Practical reading, inside this model only: cap social weight, keep
 independent evidence channels, and monitor honest/calibration metrics rather
 than consensus alone. Consensus is the easiest metric to manufacture.
+
+<br>
+
+---
+
+<br>
 
 ## 7. Limitations and red-team notes
 
@@ -183,6 +263,12 @@ than consensus alone. Consensus is the easiest metric to manufacture.
 - Docker build/run and Render v8 deployment were verified live on
   2026-12-30 via `/health` version 8.
 
+<br>
+
+---
+
+<br>
+
 ## 8. Reproducibility
 
 ```bash
@@ -191,7 +277,7 @@ python -m pytest -q
 python -m experiments.benchmark --core-seeds 20 --phase-seeds 20 --robust-seeds 20 --steps 300
 ```
 
-128 tests pass locally (84% coverage; agents/calibration/recovery 100%).
+129 tests pass locally (84% coverage; agents/calibration/recovery 100%).
 Homogeneous mode reproduces v7.1 trajectories exactly. Seeds, config,
 timestamps, and software versions are recorded per run.
 

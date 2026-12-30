@@ -73,7 +73,17 @@ def test_index_is_v71_with_small_world(client):
     html = client.get("/").get_data(as_text=True)
     assert "EmergenceLab v8" in html
     assert 'value="small_world"' in html
-    assert "BRIER SCORE" in html
+    assert "Brier score" in html
+
+def test_snapshot_endpoint(client, monkeypatch, tmp_path):
+    import json as _json
+    import visualization.websocket as ws
+    snap = tmp_path / "live.json"
+    snap.write_text(_json.dumps({"step": 7, "version": "8"}))
+    monkeypatch.setattr(ws, "DATA_PATH", str(snap))
+    r = client.get("/api/snapshot")
+    assert r.status_code == 200 and r.get_json()["step"] == 7
+    assert r.headers.get("Cache-Control") == "no-store"
 
 def test_control_exact_bayes_validation(client):
     assert client.post("/api/control",json={"topology":"ring","inference_mode":"exact_bayes"}).status_code==400

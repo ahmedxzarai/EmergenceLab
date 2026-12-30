@@ -1,406 +1,792 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>EmergenceLab v8 | Decentralized Belief Dynamics</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmergenceLab v8 — Decentralized Belief Dynamics</title>
+<style>
+:root{
+  --ink:#0b0e13; --ink2:#11161f; --panel:#121822; --panel2:#161e2a;
+  --ivory:#f2ead9; --paper:#e9e2d2; --muted:#9aa3ad; --faint:#6f7885;
+  --line:rgba(242,234,217,.13); --line2:rgba(242,234,217,.07);
+  --orange:#e86a2c; --orange2:#f39a4a; --teal:#2a9d8f; --teal2:#57c4b4;
+  --red:#d95f4b; --gold:#d9a441;
+  --serif:Georgia,"Times New Roman",Times,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--ivory);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 480px at 18% -8%,rgba(232,106,44,.09),transparent 60%),radial-gradient(800px 500px at 92% 0%,rgba(42,157,143,.07),transparent 60%)}
+.wrap{position:relative;max-width:1440px;margin:0 auto;padding:34px 34px 26px}
+a{color:var(--teal2)}
+button,select,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--orange2);outline-offset:2px}
 
-    <!-- Fonts & Libraries -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js">setInterval(()=>{if(lastUpdateAt&&Date.now()-lastUpdateAt>5000)document.getElementById("staleLine").textContent="⚠ Live snapshot stale (>5s); values above may not be current.";},1000);
-</script>
-    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js">setInterval(()=>{if(lastUpdateAt&&Date.now()-lastUpdateAt>5000)document.getElementById("staleLine").textContent="⚠ Live snapshot stale (>5s); values above may not be current.";},1000);
-</script>
+/* ---------- masthead ---------- */
+.masthead{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;align-items:end;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.08);flex:none}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(42px,5.4vw,76px);line-height:1.02;letter-spacing:-.015em;margin:16px 0 14px}
+h1 em{font-style:italic;color:var(--orange2)}
+.lede{max-width:680px;color:var(--muted);font-size:16px;line-height:1.65}
+.lede strong{color:var(--paper);font-weight:600}
+.status-card{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));border-radius:18px;padding:20px 22px}
+.status-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line2)}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--teal2)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--teal2);box-shadow:0 0 0 4px rgba(87,196,180,.14)}
+.live.off{color:var(--red)} .live.off i{background:var(--red);box-shadow:none}
+.phase{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--paper)}
+.status-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding-top:16px;text-align:center}
+.status-grid small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.status-grid b{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
 
-    <!-- ==============================
-         CSS — Premium Research Lab Style
-    =============================== -->
-    <style>
-        :root {
-            --bg: #05060a;
-            --glass: rgba(255, 255, 255, 0.04);
-            --accent: #00f5d4;
-            --text: #e6f1ff;
-        }
+/* ---------- config chips ---------- */
+.config{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:18px 0 4px}
+.config .cap{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--faint);margin-right:4px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;color:var(--paper);background:rgba(255,255,255,.02);white-space:nowrap}
+.chip b{color:var(--orange2);font-weight:600}
+.stale{color:var(--gold);font-size:13px;padding-top:8px;min-height:0}
+.stale:empty{display:none}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+/* ---------- primary KPIs ---------- */
+.primary{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0 16px}
+.kpi{position:relative;border:1px solid var(--line);border-radius:18px;padding:22px 24px 20px;background:linear-gradient(180deg,var(--panel2),var(--panel));overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:24px;right:24px;height:2px;background:var(--teal)}
+.kpi.warn::before{background:var(--orange)}
+.kpi small{display:block;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.kpi .num{font-family:var(--serif);font-size:56px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums}
+.kpi .num{color:var(--ivory)}.kpi .num span:last-child{font-size:26px;color:var(--muted)}
+.kpi p{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.5}
+.kpi .meter{height:4px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:16px;overflow:hidden}
+.kpi .meter i{display:block;height:100%;width:0;background:var(--teal2);border-radius:99px;transition:width .4s ease}
+.kpi.warn .meter i{background:var(--orange)}
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 20% 30%, rgba(0, 255, 212, 0.08), transparent 40%),
-                        radial-gradient(circle at 80% 70%, rgba(255, 60, 172, 0.08), transparent 40%),
-                        var(--bg);
-            color: var(--text);
-            min-height: 100vh; overflow-x: hidden;
-        }
+/* ---------- grouped secondary ---------- */
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.group{border:1px solid var(--line2);border-radius:18px;padding:18px 22px 10px;background:rgba(255,255,255,.015)}
+.group h3{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--orange2);font-weight:600;padding-bottom:12px;border-bottom:1px solid var(--line2);margin-bottom:4px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.row:last-child{border-bottom:0}
+.row span{color:var(--muted);font-size:13px}
+.row b{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 
-        #bgCanvas { position: fixed; inset: 0; z-index: 0; opacity: 0.15; }
+/* ---------- panels ---------- */
+.panel{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:24px 26px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+.panel h2{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:-.01em}
+.panel h2 .no{color:var(--orange);font-size:15px;letter-spacing:.18em;margin-right:12px;font-family:var(--sans)}
+.panel .sub{color:var(--muted);font-size:13.5px;max-width:760px;line-height:1.6}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.legend .sw{width:11px;height:11px;border-radius:50%;vertical-align:-1px}
+canvas.chart{display:block;width:100%;height:260px;margin-top:14px}
+canvas.chart.tall{height:300px}
 
-        .wrapper {
-            position: relative; z-index: 2;
-            display: flex; flex-direction: column; min-height: 100vh;
-            padding: 18px;
-        }
+/* ---------- controls ---------- */
+let lastConfigKey="";
+function syncControls(c){
+  if(!c)return;
+  const key=JSON.stringify([c.topology,c.inference_mode,c.agent_mode,c.dynamic_topology,c.noise_level,c.coupling_alpha,c.heterogeneity_strength,c.adversary_fraction]);
+  if(key===lastConfigKey)return; lastConfigKey=key;
+  if(document.activeElement&&document.activeElement.closest(".controls"))return;
+  $("topology").value=c.topology||"ring";
+  $("inference").value=c.inference_mode||"log_linear";
+  $("agentMode").value=c.agent_mode||"homogeneous";
+  $("dynamic").value=String(!!c.dynamic_topology);
+  [["noise",c.noise_level],["coupling",c.coupling_alpha],["heterogeneity",c.heterogeneity_strength],["adversary",c.adversary_fraction]]
+    .forEach(([k,v])=>{if(v!=null){sliders[k].value=v;sliders[k].dispatchEvent(new Event("input"));}});
+}
+.controls{margin-bottom:16px}
+.control-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 22px;margin-top:18px}
+.field{display:grid;gap:8px;min-width:0}
+.field label{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.field output{font-size:14px;letter-spacing:0;color:var(--ivory);font-weight:600;font-variant-numeric:tabular-nums}
+.field select{width:100%;appearance:none;background:var(--ink2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23f2ead9' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:12px;color:var(--ivory);padding:12px 36px 12px 14px;font-size:14.5px;cursor:pointer}
+.field select:hover{border-color:rgba(242,234,217,.3)}
+.field input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer}
+.field input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,var(--orange) var(--fill,50%),rgba(255,255,255,.13) var(--fill,50%))}
+.field input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ivory);border:3px solid var(--ink);box-shadow:0 0 0 1.5px var(--orange);margin-top:-7px}
+.field input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:rgba(255,255,255,.13)}
+.field input[type=range]::-moz-range-progress{height:4px;border-radius:99px;background:var(--orange)}
+.field input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ivory);border:3px solid var(--ink);box-shadow:0 0 0 1.5px var(--orange)}
+.control-foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;padding-top:20px;border-top:1px solid var(--line2)}
+.run{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:13px 30px;font-size:15px;font-weight:600;cursor:pointer;transition:background .2s,transform .15s}
+.run:hover{background:#f07838}.run:active{transform:scale(.98)}
+.control-msg{color:var(--muted);font-size:13.5px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.preset{background:transparent;border:1px solid var(--line);color:var(--paper);border-radius:999px;padding:9px 16px;font-size:13px;cursor:pointer}
+.preset:hover{border-color:var(--orange);color:var(--orange2)}
 
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 16px;
-        }
-        header h1 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem; letter-spacing: 2px;
-        }
+/* ---------- stage ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;margin-bottom:16px}
+.net-wrap{margin-top:8px}
+.net-svg{display:block;width:100%;height:auto;max-height:430px}
+.belief-list{margin-top:16px;display:grid;gap:9px}
+.belief-row{display:grid;grid-template-columns:38px 1fr 76px;gap:12px;align-items:center;font-size:13px}
+.belief-row .st{font-weight:600;letter-spacing:.06em}
+.belief-row .st.true{color:var(--teal2)}
+.belief-track{height:14px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden}
+.belief-fill{height:100%;width:0;background:linear-gradient(90deg,#8a94a3,#c9cfd8);border-radius:5px;transition:width .4s ease}
+.belief-row.modal .belief-fill{background:linear-gradient(90deg,var(--orange),var(--orange2))}
+.belief-row.truth .belief-fill{background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.belief-val{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.stage-note{margin-top:16px;padding-top:14px;border-top:1px solid var(--line2);color:var(--muted);font-size:13.5px;line-height:1.6}
+.stage-note b{color:var(--paper)}
 
-        .metrics { display: flex; gap: 20px; font-size: 0.75rem; opacity: 0.8; }
-        .status { font-size: 0.75rem; padding: 6px 14px; border-radius: 20px;
-                  border: 1px solid rgba(0, 245, 212, 0.4); background: rgba(0, 245, 212, 0.1); }
+/* ---------- chart rows ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.bar-list{margin-top:16px;display:grid;gap:13px}
+.bar-row{display:grid;grid-template-columns:132px 1fr 64px;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+.bar-track{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar-fill{display:block;height:100%;width:0;border-radius:99px;background:var(--teal2);transition:width .4s ease}
+.bar-fill.orange{background:var(--orange)} .bar-fill.red{background:var(--red)} .bar-fill.gold{background:var(--gold)}
+.bar-val{text-align:right;color:var(--ivory);font-weight:600;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.zero{border:1px dashed rgba(242,234,217,.22);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13.5px;margin-top:16px;line-height:1.6}
+.zero b{color:var(--paper);font-family:var(--serif);font-style:italic;font-weight:400;font-size:16px}
 
-        .grid {
-            flex: 1; min-height: 620px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            gap: 18px;
-        }
+/* ---------- inspector ---------- */
+.inspector-panel{margin-bottom:8px}
+table.inspector{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
+table.inspector th{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);font-weight:600;text-align:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+table.inspector td{text-align:center;vertical-align:middle;padding:11px 6px;border-bottom:1px solid var(--line2);font-size:14.5px;white-space:nowrap}
+table.inspector tr:last-child td{border-bottom:0}
+table.inspector tr.adv td{background:rgba(232,106,44,.05)}
+.agent-name{font-weight:700}
+.decision{display:inline-block;min-width:38px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-weight:600}
+.decision.correct{border-color:rgba(87,196,180,.55);color:var(--teal2)}
+.decision.wrong{border-color:rgba(217,95,75,.5);color:#e88a76}
+.conf{display:grid;gap:5px;justify-items:center}
+.conf-track{width:76%;max-width:96px;height:4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.conf-fill{display:block;height:100%;background:var(--teal2);border-radius:99px}
+tr.adv .conf-fill{background:var(--orange)}
+.role{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;border:1px solid rgba(87,196,180,.4);color:var(--teal2)}
+.role.adv{border-color:rgba(232,106,44,.65);color:var(--orange2)}
 
-        .panel {
-            position: relative;
-            border-radius: 16px;
-            backdrop-filter: blur(25px);
-            background: var(--glass);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 18px; overflow: hidden;
-        }
+/* ---------- footer ---------- */
+footer{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:20px 2px 4px;border-top:1px solid var(--line2);color:var(--faint);font-size:12.5px}
+.signature{display:inline-flex;align-items:center;gap:9px;letter-spacing:.14em}
+.signature .dot{width:7px;height:7px}
+.export{background:transparent;border:1px solid var(--line);color:var(--paper);border-radius:999px;padding:9px 18px;font-size:13px;cursor:pointer}
+.export:hover{border-color:var(--teal2);color:var(--teal2)}
 
-        .panel::before {
-            content: "";
-            position: absolute; inset: -1px;
-            border-radius: 16px;
-            background: linear-gradient(90deg, transparent, var(--accent), transparent);
-            opacity: 0.05;
-            animation: scan 6s linear infinite;
-        }
-        @keyframes scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-
-        .panel h2 { font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 8px; color: var(--accent); }
-        .chart-box { position: absolute; inset: 45px 18px 18px 18px; }
-        canvas { width: 100% !important; height: 100% !important; }
-
-        footer {
-            font-size: 0.65rem; opacity: 0.5;
-            margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
-        }
-
-        button#downloadBtn {
-            padding: 4px 10px;
-            background: var(--accent);
-            border: none; border-radius: 4px;
-            color: #05060a; cursor: pointer;
-            font-size: 0.7rem; transition: 0.2s;
-        }
-        button#downloadBtn:hover { background: #fff; }
-            .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
-        .kpi{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);border-radius:14px;padding:12px}
-        .kpi small{display:block;color:#8fa3bf;letter-spacing:1.5px;font-size:.62rem}.kpi strong{font-size:1.25rem;color:#fff}
-        .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;border:1px solid rgba(0,245,212,.25);background:rgba(0,245,212,.05);border-radius:16px;padding:14px;margin:14px 0}
-        .controls label{font-size:.68rem;letter-spacing:1px;color:#8fa3bf;display:grid;gap:6px}
-        .controls select,.controls input{background:#0a0f1f;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px}
-        .controls button{background:#00f5d4;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}
-        .explain{color:#b8c7dd;font-size:.82rem;line-height:1.55;max-width:980px}
-        
-        .viz{margin-top:14px;min-height:150px}
-        .bar-row{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin:10px 0;font-size:.72rem;color:#b8c7dd}
-        .bar-track{height:12px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
-        .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#00f5d4,#ffd166);transition:width .35s}
-        .bar-fill.orange{background:linear-gradient(90deg,#ff7a18,#ffd166)} .bar-fill.pink{background:linear-gradient(90deg,#ff3cac,#ff7a18)}
-        .bar-val{text-align:center;font-variant-numeric:tabular-nums;color:#fff;font-weight:600}
-        .zero-state{border:1px dashed rgba(255,255,255,.18);border-radius:12px;padding:14px;text-align:center;color:#8fa3bf;font-size:.8rem;margin-top:10px}
-        .net-svg{width:100%;height:190px;display:block}
-        .metric-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
-        .chip{border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:5px 10px;font-size:.68rem;color:#dbeafe;font-variant-numeric:tabular-nums}
-        table.inspector{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
-        table.inspector th,table.inspector td{text-align:center!important;vertical-align:middle;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}
-        table.inspector th{color:#8fa3bf;font-size:.62rem;letter-spacing:1px;text-transform:uppercase}
-        table.inspector td{color:#e6f1ff}
-        .conf-wrap{display:grid;gap:4px;justify-items:center}.conf-bar{width:72%;height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}.conf-fill{height:100%;background:#00f5d4}
-        .role-pill{display:inline-block;padding:3px 8px;border-radius:99px;border:1px solid rgba(0,245,212,.35);font-size:.65rem}
-        .role-pill.adv{border-color:rgba(255,60,172,.6);color:#ffb3dd}
-        @media(max-width:900px){.bar-row{grid-template-columns:105px 1fr 52px}table.inspector{font-size:11px}}
-        @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr;grid-template-rows:repeat(4,320px)}}
-    </style>
+/* ---------- responsive ---------- */
+@media(max-width:1120px){
+  .primary{grid-template-columns:repeat(2,1fr)}
+  .groups{grid-template-columns:repeat(2,1fr)}
+  .control-grid{grid-template-columns:repeat(2,1fr)}
+  .stage{grid-template-columns:1fr}
+  .trio{grid-template-columns:1fr}
+  .presets{margin-left:0}
+}
+@media(max-width:760px){
+  .wrap{padding:22px 16px 18px}
+  .masthead{grid-template-columns:1fr;gap:22px}
+  .duo{grid-template-columns:1fr}
+  canvas.chart{height:230px}
+  .panel{padding:20px 18px}
+  .kpi .num{font-size:44px}
+  table.inspector th:nth-child(4),table.inspector td:nth-child(4),
+  table.inspector th:nth-child(5),table.inspector td:nth-child(5){display:none}
+}
+@media(max-width:480px){
+  .primary{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:16px}.kpi .num{font-size:36px}.kpi p{display:none}
+  .groups{grid-template-columns:1fr}
+  .control-grid{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:104px 1fr 54px}
+  table.inspector{font-size:12.5px}
+  table.inspector td{padding:9px 3px;font-size:12.5px}
+  table.inspector th:nth-child(6),table.inspector td:nth-child(6),
+  table.inspector th:nth-child(7),table.inspector td:nth-child(7){display:none}
+  .role{padding:3px 8px;font-size:11px}
+}
+</style>
 </head>
 <body>
+<div class="wrap">
 
-<!-- Particle Background -->
-<canvas id="bgCanvas"></canvas>
-
-<div class="wrapper">
-    <header>
-        <div>
-            <h1>EMERGENCE<span style="color:#00f5d4">LAB</span> v8</h1>
-            <div class="metrics">
-                <div id="entropyVal">Entropy: 0.000</div>
-                <div id="connVal">Connectivity: 0.000</div>
-                <div id="accVal">Accuracy: 0.000</div>
-                <div id="consVal">Consensus: 0.000</div>
-                <div id="phaseVal">Phase: Initializing</div>
-            </div>
-        </div>
-        <div class="status" id="stat">● STANDBY</div>
-    </header>
-
-    <section class="kpis">
-            <div class="kpi"><small>TRUE STATE</small><strong id="trueVal">—</strong></div>
-            <div class="kpi"><small>STEP</small><strong id="stepVal">0</strong></div>
-            <div class="kpi"><small>ENTROPY</small><strong id="kEntropy">0.000</strong></div>
-            <div class="kpi"><small>PAIRWISE KL</small><strong id="kKl">0.000</strong></div>
-            <div class="kpi"><small>ACCURACY</small><strong id="kAcc">0%</strong></div>
-            <div class="kpi"><small>CONSENSUS</small><strong id="kCons">0%</strong></div>
-            <div class="kpi"><small>BRIER SCORE ↓</small><strong id="kBrier">0.000</strong></div>
-            <div class="kpi"><small>LOG LOSS ↓</small><strong id="kLogLoss">0.000</strong></div>
-            <div class="kpi"><small>CONFIDENCE / MARGIN</small><strong id="kConf">—</strong></div>
-            <div class="kpi"><small>JS DISAGREEMENT</small><strong id="kJs">0.000</strong></div>
-            <div class="kpi"><small>STATE CHANGES / FIRST RECOVERY</small><strong id="kRecovery">0 / —</strong></div>
-            <div class="kpi"><small>INDIVIDUAL / POPULATION ECE ↓</small><strong id="kEce">—</strong></div>
-            <div class="kpi"><small>SUSTAINED RECOVERY (5 STEPS)</small><strong id="kSustained">—</strong></div>
-            <div class="kpi"><small>GRAPH CLUSTERING / PATH</small><strong id="kGraph">—</strong></div>
-            <div class="kpi"><small>HONEST ACCURACY</small><strong id="kHonest">—</strong></div>
-            <div class="kpi"><small>ADVERSARIES / FALSE CONSENSUS</small><strong id="kAdv">0 / 0%</strong></div>
-            <div class="kpi"><small>DYNAMIC REWIRES</small><strong id="kRewire">0</strong></div>
-        </section>
-        <p class="explain">Each agent sees noisy local evidence and exchanges beliefs only with neighbours. Entropy measures uncertainty, KL measures disagreement, accuracy measures truth, and consensus measures agreement — agreement is not automatically truth. Brier score and log loss grade calibration: confident and wrong is expensive. <strong>LIVE SIMULATION</strong> values below are cumulative since reset; completed benchmark results are separate files and are not live values.</p><p class="explain" id="configLine">Configuration: waiting for live snapshot…</p><p class="explain" id="staleLine" role="status"></p>
-        <section class="controls" aria-label="Simulation controls">
-            <label>TOPOLOGY<select id="topology"><option>isolated</option><option selected>ring</option><option>star</option><option value="small_world">small world</option><option>complete</option></select></label>
-            <label>NOISE <span id="noiseOut">0.35</span><input id="noise" type="range" min="0" max="0.8" step="0.05" value="0.35"></label>
-            <label>INFERENCE<select id="inference" aria-label="Inference mode"><option value="log_linear">log-linear social</option><option value="hybrid">hybrid (exact prediction + social)</option><option value="exact_bayes">exact Bayes (isolated)</option></select></label>
-            <label>AGENTS<select id="agentMode" aria-label="Agent mode"><option value="homogeneous">homogeneous</option><option value="heterogeneous">heterogeneous</option></select></label>
-            <label>HETEROGENEITY <span id="hetOut">0.00</span><input id="heterogeneity" type="range" min="0" max="1" step="0.05" value="0" aria-label="Heterogeneity strength"></label>
-            <label>ADVERSARY FRACTION <span id="advOut">0.00</span><input id="adversary" type="range" min="0" max="0.5" step="0.05" value="0" aria-label="Synthetic adversary fraction"></label>
-            <label>DYNAMIC TOPOLOGY<select id="dynamic" aria-label="Dynamic topology"><option value="false">static</option><option value="true">dynamic rewiring</option></select></label><label>COUPLING <span id="couplingOut">0.35</span><input id="coupling" type="range" min="0" max="0.9" step="0.05" value="0.35"></label>
-            <button id="applyBtn">Run experiment</button><span id="controlMsg"></span>
-        </section>
-        <div class="grid">
-        <div class="panel">
-            <h2>ENTROPIC STATE DYNAMICS</h2>
-            <div class="chart-box"><canvas id="c1"></canvas></div>
-        </div>
-        <div class="panel">
-            <h2>DISTRIBUTED BELIEF TOPOLOGY</h2>
-            <div class="chart-box"><canvas id="c2"></canvas></div>
-        </div>
-        <div class="panel">
-            <h2>NETWORK CONNECTIVITY FIELD</h2>
-            <div class="chart-box"><canvas id="c3"></canvas></div>
-        </div>
-        <div class="panel">
-            <h2>INFORMATION DIVERGENCE MATRIX</h2>
-            <div class="chart-box"><canvas id="c4"></canvas></div>
-        </div>
+  <!-- Masthead -->
+  <header class="masthead">
+    <div>
+      <div class="eyebrow"><span class="dot" aria-hidden="true"></span> EmergenceLab · v8 · Live laboratory</div>
+      <h1>Agreement is<br>not <em>truth.</em></h1>
+      <p class="lede">Eight agents, noisy evidence, neighbour-only communication. Watch a crowd converge — then ask whether it converged on the world, or on <strong>whoever spoke with the most confidence</strong>. Consensus, accuracy and calibration are measured separately, live.</p>
     </div>
+    <aside class="status-card" aria-label="Live status">
+      <div class="status-top">
+        <span class="live" id="stat"><i></i>Standby</span>
+        <span class="phase" id="phaseVal">Initializing</span>
+      </div>
+      <div class="status-grid">
+        <div><small>True state</small><b id="trueVal">—</b></div>
+        <div><small>Step</small><b id="stepVal">0</b></div>
+        <div><small>Agents</small><b id="agentCount">8</b></div>
+      </div>
+    </aside>
+  </header>
 
-    <section class="grid" aria-label="Scientific interpretation" style="margin-top:18px">
-        <div class="panel"><h2>RELIABILITY DIAGRAM — INDIVIDUAL AGENTS (LIVE)</h2><p class="explain">Mean confidence (x) vs observed correctness (y), equal-width bins; diagonal = perfect calibration. Empty bins are omitted from points, counts in tooltip/data.</p><div class="chart-box" style="inset:95px 18px 18px"><canvas id="cReliability"></canvas></div></div>
-        <div class="panel"><h2>CONSENSUS vs ACCURACY — LIVE HISTORY</h2><p class="explain">Share agreeing with modal decision vs share correct. Agreement can rise while truth does not.</p><div class="chart-box" style="inset:80px 18px 18px"><canvas id="cConsAcc"></canvas></div></div>
-        <div class="panel"><h2>FIRST-CROSSING vs SUSTAINED RECOVERY</h2><p class="explain" id="recoveryDetail">Waiting for a hidden-state transition. Sustained = accuracy ≥75% for 5 consecutive steps; censored events are not completed recoveries.</p><div class="viz" id="recoveryViz" aria-label="Recovery diagram"></div></div>
-        <div class="panel"><h2>TOPOLOGY & CONFIGURATION TRANSPARENCY</h2><p class="explain" id="topologyDetail">Waiting for live graph metrics…</p><div class="viz" id="topologyViz" aria-label="Live network graph"></div><p class="explain">Benchmark topology comparisons are completed experiments in <code>results/benchmark_v8_summary.csv</code>, distinct from this live run.</p></div>
-    </section>
-    <section class="grid" aria-label="Agent inspector" style="margin-top:18px">
-        <div class="panel"><h2>AGENT INSPECTOR — LIVE PROFILES</h2><p class="explain">Per-agent decision, confidence, noise, trust, stubbornness, expertise. Synthetic adversaries are labelled; simulation condition only.</p><div id="agentInspector" aria-label="Agent profiles" style="overflow:auto;max-height:300px;font-size:12px;margin-top:12px">Waiting for live snapshot…</div></div>
-        <div class="panel"><h2>ADVERSARY & HETEROGENEITY — LIVE</h2><p class="explain" id="advDetail">No synthetic adversaries in current live configuration.</p><div class="viz" id="advViz" aria-label="Adversary and heterogeneity diagram"></div><p class="explain">Completed phase-transition results are in <code>results/benchmark_v8_summary.csv</code>, distinct from this live run.</p></div>
-    </section>
-    <footer>
-        <span>Decentralized beliefs • noisy observations • neighbour communication</span>
-        <button id="downloadBtn">Export Session CSV</button>
-    </footer>
+  <!-- Live configuration, human-readable -->
+  <div class="config" id="configLine" aria-label="Live configuration">
+    <span class="cap">Now running</span><span class="chip">waiting for live snapshot…</span>
+  </div>
+  <p class="stale" id="staleLine" role="status"></p>
+
+  <!-- Primary KPIs -->
+  <section class="primary" aria-label="Headline measures">
+    <article class="kpi">
+      <small>Accuracy — truth</small>
+      <div class="num"><span id="kAcc">0</span><span>%</span></div>
+      <p>Share of agents whose decision matches the hidden true state.</p>
+      <div class="meter"><i id="mAcc"></i></div>
+    </article>
+    <article class="kpi">
+      <small>Consensus — agreement</small>
+      <div class="num"><span id="kCons">0</span><span>%</span></div>
+      <p>Share agreeing with the modal decision. Agreement can rise while truth does not.</p>
+      <div class="meter"><i id="mCons"></i></div>
+    </article>
+    <article class="kpi warn">
+      <small>False consensus</small>
+      <div class="num"><span id="kFalse">0</span><span>%</span></div>
+      <p>Share gathered on a false target. The gap between the first two numbers, weaponised.</p>
+      <div class="meter"><i id="mFalse"></i></div>
+    </article>
+    <article class="kpi">
+      <small>Honest accuracy</small>
+      <div class="num"><span id="kHonest">—</span><span>%</span></div>
+      <p>Accuracy of honest agents only, synthetic adversaries excluded.</p>
+      <div class="meter"><i id="mHonest"></i></div>
+    </article>
+  </section>
+
+  <!-- Grouped secondary measures -->
+  <section class="groups" aria-label="Grouped measures">
+    <div class="group"><h3>Truth</h3>
+      <div class="row"><span>True-state probability</span><b id="gTrueProb">—</b></div>
+      <div class="row"><span>Confidence / margin</span><b id="kConf">—</b></div>
+      <div class="row"><span>Confidence − accuracy gap</span><b id="gGap">—</b></div>
+      <div class="row"><span>State changes</span><b id="gChanges">0</b></div>
+    </div>
+    <div class="group"><h3>Agreement</h3>
+      <div class="row"><span>Entropy</span><b id="kEntropy">0.000</b></div>
+      <div class="row"><span>Pairwise KL</span><b id="kKl">0.000</b></div>
+      <div class="row"><span>JS disagreement</span><b id="kJs">0.000</b></div>
+      <div class="row"><span>Mutual information</span><b id="gMi">—</b></div>
+    </div>
+    <div class="group"><h3>Calibration</h3>
+      <div class="row"><span>Brier score ↓</span><b id="kBrier">0.000</b></div>
+      <div class="row"><span>Log loss ↓</span><b id="kLogLoss">0.000</b></div>
+      <div class="row"><span>ECE individual ↓</span><b id="gEceI">—</b></div>
+      <div class="row"><span>ECE population ↓</span><b id="gEceP">—</b></div>
+    </div>
+    <div class="group"><h3>Recovery</h3>
+      <div class="row"><span>First-crossing mean</span><b id="gFirst">—</b></div>
+      <div class="row"><span>Sustained mean (5 steps)</span><b id="gSustained">—</b></div>
+      <div class="row"><span>Censored events</span><b id="gCensored">0</b></div>
+      <div class="row"><span>Dynamic rewires</span><b id="kRewire">0</b></div>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <section class="panel controls" aria-label="Simulation controls">
+    <div class="panel-head">
+      <h2><span class="no">01</span>Design the experiment</h2>
+      <span class="sub">Bounded, validated, rate-limited. Applying restarts the live run.</span>
+    </div>
+    <div class="control-grid">
+      <div class="field"><label for="topology">Topology</label>
+        <select id="topology"><option>isolated</option><option selected>ring</option><option>star</option><option value="small_world">small world</option><option>complete</option></select></div>
+      <div class="field"><label for="inference">Inference</label>
+        <select id="inference"><option value="log_linear">log-linear social</option><option value="hybrid">hybrid — exact prediction + social</option><option value="exact_bayes">exact Bayes (isolated only)</option></select></div>
+      <div class="field"><label for="agentMode">Agents</label>
+        <select id="agentMode"><option value="homogeneous">homogeneous</option><option value="heterogeneous">heterogeneous</option></select></div>
+      <div class="field"><label for="dynamic">Network over time</label>
+        <select id="dynamic"><option value="false">static</option><option value="true">dynamic rewiring</option></select></div>
+      <div class="field"><label for="noise">Noise <output id="noiseOut">0.35</output></label>
+        <input id="noise" type="range" min="0" max="0.8" step="0.05" value="0.35"></div>
+      <div class="field"><label for="coupling">Coupling α <output id="couplingOut">0.35</output></label>
+        <input id="coupling" type="range" min="0" max="0.9" step="0.05" value="0.35"></div>
+      <div class="field"><label for="heterogeneity">Heterogeneity <output id="hetOut">0.00</output></label>
+        <input id="heterogeneity" type="range" min="0" max="1" step="0.05" value="0"></div>
+      <div class="field"><label for="adversary">Adversary fraction <output id="advOut">0.00</output></label>
+        <input id="adversary" type="range" min="0" max="0.5" step="0.05" value="0"></div>
+    </div>
+    <div class="control-foot">
+      <button class="run" id="applyBtn">Run experiment</button>
+      <span class="control-msg" id="controlMsg" role="status"></span>
+      <div class="presets" aria-label="Preset experiments">
+        <button class="preset" data-preset="manufactured">Manufactured consensus</button>
+        <button class="preset" data-preset="weak">Weak ties, strong truth</button>
+        <button class="preset" data-preset="bayes">Exact Bayes, alone</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stage: network + belief distribution -->
+  <section class="stage">
+    <article class="panel">
+      <div class="panel-head">
+        <h2><span class="no">02</span>The crowd, live</h2>
+        <div class="legend">
+          <span><i class="sw" style="background:#c9cfd8"></i>honest</span>
+          <span><i class="sw" style="background:var(--orange)"></i>synthetic adversary</span>
+          <span><i class="sw" style="background:transparent;border:2px solid var(--teal2)"></i>correct decision</span>
+        </div>
+      </div>
+      <p class="sub" id="topologyDetail">Waiting for live graph metrics…</p>
+      <div class="net-wrap" id="topologyViz" aria-label="Live network graph"></div>
+      <div class="chips" id="graphChips"></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2><span class="no">03</span>What the crowd believes</h2></div>
+      <p class="sub">Mean belief across agents, per state. <b style="color:var(--teal2)">Teal</b> is the true state; <b style="color:var(--orange2)">orange</b> is where the crowd has gathered.</p>
+      <div class="belief-list" id="beliefList" aria-label="Mean belief distribution"></div>
+      <p class="stage-note" id="beliefNote">Waiting for live snapshot…</p>
+    </article>
+  </section>
+
+  <!-- Charts -->
+  <section class="duo">
+    <article class="panel">
+      <div class="panel-head">
+        <h2><span class="no">04</span>Consensus vs accuracy</h2>
+        <div class="legend"><span><i style="background:var(--orange)"></i>consensus</span><span><i style="background:var(--teal2)"></i>accuracy</span></div>
+      </div>
+      <p class="sub">Recent live steps. When the orange line climbs away from the teal, agreement is being manufactured.</p>
+      <canvas class="chart" id="cConsAcc" aria-label="Consensus versus accuracy history chart"></canvas>
+    </article>
+    <article class="panel">
+      <div class="panel-head">
+        <h2><span class="no">05</span>Reliability</h2>
+        <div class="legend"><span><i class="sw" style="background:var(--teal2)"></i>live bins</span><span><i style="background:var(--muted)"></i>perfect calibration</span></div>
+      </div>
+      <p class="sub">Mean confidence against observed correctness, individual agents, cumulative since reset. Points below the diagonal: confident, and wrong.</p>
+      <canvas class="chart" id="cReliability" aria-label="Reliability diagram"></canvas>
+    </article>
+  </section>
+
+  <section class="duo">
+    <article class="panel">
+      <div class="panel-head">
+        <h2><span class="no">06</span>Uncertainty &amp; disagreement</h2>
+        <div class="legend"><span><i style="background:var(--gold)"></i>entropy</span><span><i style="background:#8a94a3"></i>pairwise KL</span></div>
+      </div>
+      <p class="sub">Entropy of the mean belief and mean pairwise KL between agents, recent live steps.</p>
+      <canvas class="chart" id="cEntropy" aria-label="Entropy and disagreement history chart"></canvas>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2><span class="no">07</span>Who disagrees most</h2></div>
+      <p class="sub">Mean KL divergence from each agent to the rest of the crowd, right now. Orange marks a synthetic adversary.</p>
+      <canvas class="chart" id="cKl" aria-label="Per-agent disagreement chart"></canvas>
+    </article>
+  </section>
+
+  <!-- Recovery / adversary / graph -->
+  <section class="trio">
+    <article class="panel">
+      <div class="panel-head"><h2><span class="no">08</span>Recovery</h2></div>
+      <p class="sub" id="recoveryDetail">Waiting for a hidden-state transition. First-crossing vs sustained recovery will be timed here.</p>
+      <div id="recoveryViz" aria-label="Recovery diagram"></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2><span class="no">09</span>Adversaries &amp; diversity</h2></div>
+      <p class="sub" id="advDetail">No synthetic adversaries in the current live configuration.</p>
+      <div id="advViz" aria-label="Adversary and heterogeneity diagram"></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2><span class="no">10</span>Graph anatomy</h2></div>
+      <p class="sub">Structure of the communication graph the beliefs are travelling through.</p>
+      <div id="graphViz" aria-label="Graph metrics diagram"></div>
+    </article>
+  </section>
+
+  <!-- Inspector -->
+  <section class="panel inspector-panel">
+    <div class="panel-head">
+      <h2><span class="no">11</span>Agent inspector</h2>
+      <span class="sub">Every agent, its decision, confidence and seeded profile. Adversaries are labelled — a simulation condition, never a hidden trick.</span>
+    </div>
+    <div id="agentInspector" aria-label="Agent profiles">Waiting for live snapshot…</div>
+  </section>
+
+  <footer>
+    <span>Decentralized beliefs · noisy observations · neighbour communication · live simulation values cumulative since reset; benchmark results are separate files.</span>
+    <span class="signature"><span class="dot" aria-hidden="true"></span>WITSMITH — the art of looking twice</span>
+    <button class="export" id="downloadBtn">Export session CSV</button>
+  </footer>
 </div>
 
-<!-- ==============================
-     JavaScript — Real-Time Dashboard
-=============================== -->
 <script>
-    // Particle Background Animation
-    const bg = document.getElementById("bgCanvas");
-    const bgCtx = bg.getContext("2d");
-    bg.width = window.innerWidth; bg.height = window.innerHeight;
-    let particles = Array.from({length:70}, () => ({
-        x: Math.random()*bg.width, y: Math.random()*bg.height,
-        vx: (Math.random()-0.5)*0.2, vy: (Math.random()-0.5)*0.2
-    }));
-    function animateBG(){
-        bgCtx.clearRect(0,0,bg.width,bg.height);
-        bgCtx.fillStyle="#00f5d4";
-        particles.forEach(p => {
-            p.x += p.vx; p.y += p.vy;
-            if(p.x<0||p.x>bg.width)p.vx*=-1;
-            if(p.y<0||p.y>bg.height)p.vy*=-1;
-            bgCtx.beginPath(); bgCtx.arc(p.x,p.y,1.2,0,Math.PI*2); bgCtx.fill();
-        });
-        requestAnimationFrame(animateBG);
-    }
-    animateBG();
+"use strict";
+const $=id=>document.getElementById(id);
+const pct=v=>v==null||isNaN(v)?"—":Math.round(v*100);
+const f3=v=>v==null||isNaN(v)?"—":Number(v).toFixed(3);
+const f2=v=>v==null||isNaN(v)?"—":Number(v).toFixed(2);
+const clamp01=v=>Math.max(0,Math.min(1,v||0));
+let lastData=null,lastUpdateAt=0;
+let hist={cons:[],acc:[],ent:[],kl:[]};
 
-    // Core WebSocket & Charts
-    const socket = io({
-    transports: ["websocket", "polling"]
-                      });
-    let charts={}, entropyHistory=[], connectivityHistory=[], brierHistory=[], logLossHistory=[], consensusHistory=[], accuracyHistory=[], lastData=null,lastUpdateAt=0;
-    const agentColors=["#00F5D4","#FF3CAC","#FFD166","#9B5DE5","#00BBF9","#F15BB5","#06D6A0","#EF476F"];
-    const baseOptions={responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{display:false},grid:{display:false}},y:{ticks:{color:"#888",font:{size:9}},grid:{color:"rgba(255,255,255,0.03)"}}}};
-
-    // WebSocket Handlers
-    socket.on("connect",()=>{document.getElementById("stat").textContent="● LIVE";});
-    socket.on("disconnect",()=>{document.getElementById("stat").textContent="● OFFLINE";});
-
-    socket.on("update",(data)=>{
-        if(!data || !data.beliefs || !data.beliefs.length) return;
-        lastData=data;
-
-        const entropy=data.entropy??0;
-        document.getElementById("entropyVal").textContent=`Entropy: ${entropy.toFixed(4)}`;
-        document.getElementById("connVal").textContent=`Connectivity: ${(data.connectivity??0).toFixed(4)}`;
-        document.getElementById("accVal").textContent=`Accuracy: ${(data.accuracy??0).toFixed(3)}`;
-        document.getElementById("consVal").textContent=`Consensus: ${(data.consensus??0).toFixed(3)}`;
-        document.getElementById("trueVal").textContent="S"+data.true_state;
-        document.getElementById("stepVal").textContent=data.step;
-        document.getElementById("kEntropy").textContent=entropy.toFixed(3);
-        document.getElementById("kKl").textContent=(data.kl??0).toFixed(3);
-        document.getElementById("kAcc").textContent=Math.round((data.accuracy??0)*100)+"%";
-        document.getElementById("kCons").textContent=Math.round((data.consensus??0)*100)+"%";
-        document.getElementById("kBrier").textContent=(data.brier_score??0).toFixed(3);
-        document.getElementById("kLogLoss").textContent=(data.log_loss??0).toFixed(3);
-        document.getElementById("kConf").textContent=Math.round((data.confidence??0)*100)+"% / "+(data.belief_margin??0).toFixed(2);
-        document.getElementById("kJs").textContent=(data.js_divergence??0).toFixed(3);
-        document.getElementById("kRecovery").textContent=(data.state_change_count??0)+" / "+(data.mean_recovery_steps==null?"—":data.mean_recovery_steps.toFixed(1)+" steps");
-        const cal=data.calibration||{}, rec=data.recovery||{}, gm=data.graph_metrics||{};
-        const ie=cal.individual_agent?.ece, pe=cal.population_mean_belief?.ece;
-        document.getElementById("kEce").textContent=(ie==null?"—":ie.toFixed(3))+" / "+(pe==null?"—":pe.toFixed(3));
-        const sus=rec.sustained||{};
-        document.getElementById("kSustained").textContent=(sus.mean_steps_conditional==null?"—":sus.mean_steps_conditional.toFixed(1)+" steps")+" · censored "+(sus.censored_count??0);
-        document.getElementById("kGraph").textContent=(gm.clustering_coefficient??0).toFixed(2)+" / "+(gm.mean_shortest_path_largest_component==null?"—":gm.mean_shortest_path_largest_component.toFixed(2));
-        document.getElementById("configLine").textContent="Live configuration: "+JSON.stringify(data.config||{});
-        document.getElementById("kHonest").textContent=data.honest_accuracy==null?"—":Math.round(data.honest_accuracy*100)+"%";
-        document.getElementById("kAdv").textContent=(data.adversary_count??0)+" / "+Math.round((data.false_consensus_share??0)*100)+"%";
-        document.getElementById("kRewire").textContent=data.dynamic_rewire_count??0;
-        document.getElementById("advDetail").textContent=(data.adversary_count?`Synthetic adversaries: ${data.adversary_count}, false target S${data.adversary_target_state}, false-consensus share ${Math.round((data.false_consensus_share??0)*100)}%, honest accuracy ${data.honest_accuracy==null?"—":Math.round(data.honest_accuracy*100)+"%."}`:"No synthetic adversaries in current live configuration.")+` Agent mode ${data.config?.agent_mode||"homogeneous"}, heterogeneity ${data.config?.heterogeneity_strength??0}, dynamic topology ${data.config?.dynamic_topology?"on":"off"}.`;
-        document.getElementById("agentInspector").innerHTML="<table class=\"inspector\"><colgroup><col style=\"width:11%\"><col style=\"width:13%\"><col style=\"width:15%\"><col style=\"width:10%\"><col style=\"width:10%\"><col style=\"width:12%\"><col style=\"width:12%\"><col style=\"width:17%\"></colgroup><thead><tr><th>Agent</th><th>Decision</th><th>Conf</th><th>Noise</th><th>Trust</th><th>Stubborn</th><th>Expertise</th><th>Role</th></tr></thead><tbody>"+data.beliefs.map(b=>{const c=Math.round((b.confidence??0)*100);return `<tr><td><strong>${b.agent}</strong></td><td>S${b.decision??"—"}</td><td><div class="conf-wrap"><span>${c}%</span><span class="conf-bar"><span class="conf-fill" style="display:block;width:${c}%"></span></span></div></td><td>${(b.noise??0).toFixed(2)}</td><td>${(b.trust??1).toFixed(2)}</td><td>${(b.stubbornness??0).toFixed(2)}</td><td>${(b.expertise??1).toFixed(2)}</td><td><span class="role-pill ${b.is_adversary?"adv":""}">${b.is_adversary?"synthetic adversary":"honest"}</span></td></tr>`}).join("")+"</tbody></table>";
-        document.getElementById("recoveryDetail").textContent=`Transitions ${rec.transition_count??0}; first-crossing recovered ${rec.first_crossing?.recovered_count??0}, censored ${rec.first_crossing?.censored_count??0}; sustained recovered ${sus.recovered_count??0}, censored ${sus.censored_count??0}; threshold ${rec.threshold??0.75}, window ${rec.sustained_window??5}. Conditional means exclude censored events.`;
-        document.getElementById("topologyDetail").textContent=`Live topology ${data.config?.topology||"—"}; edges ${gm.edge_count??"—"}; mean degree ${(gm.degree_mean??0).toFixed(2)}; clustering ${(gm.clustering_coefficient??0).toFixed(3)}; connected ${gm.connected?"yes":"no"}; components ${gm.component_count??"—"}.`;
-        lastUpdateAt=Date.now(); document.getElementById("staleLine").textContent="";
-
-
-        const bar=(label,frac,val,cls="")=>`<div class="bar-row"><span>${label}</span><span class="bar-track"><span class="bar-fill ${cls}" style="display:block;width:${Math.max(0,Math.min(1,frac))*100}%"></span></span><span class="bar-val">${val}</span></div>`;
-        const fc=rec.first_crossing||{};
-        document.getElementById("recoveryViz").innerHTML=(rec.transition_count?bar("First-crossing mean",Math.min(1,(fc.mean_steps_conditional||0)/20),fc.mean_steps_conditional==null?"—":fc.mean_steps_conditional.toFixed(1)+" st")+bar("Sustained mean",Math.min(1,(sus.mean_steps_conditional||0)/20),sus.mean_steps_conditional==null?"—":sus.mean_steps_conditional.toFixed(1)+" st","orange")+bar("First recovered",fc.recovery_rate??0,Math.round((fc.recovery_rate??0)*100)+"%")+bar("Sustained recovered",sus.recovery_rate??0,Math.round((sus.recovery_rate??0)*100)+"%","orange")+`<div class="metric-chips"><span class="chip">transitions ${rec.transition_count}</span><span class="chip">first censored ${fc.censored_count??0}</span><span class="chip">sustained censored ${sus.censored_count??0}</span><span class="chip">threshold ${Math.round((rec.threshold??.75)*100)}% · window ${rec.sustained_window??5}</span></div>`:`<div class="zero-state">○ No hidden-state transition yet<br><small>Recovery bars appear after the world changes.</small></div>`+bar("First-crossing",0,"waiting")+bar("Sustained",0,"waiting","orange"));
-        const n=data.beliefs.length, adj=data.adjacency||[], cx=260, cy=95, R=72;
-        const pts=data.beliefs.map((b,i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(1,n);return{x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),b}});
-        let lines=""; for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(adj[i]&&adj[i][j])lines+=`<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[j].x}" y2="${pts[j].y}" stroke="rgba(0,245,212,.45)" stroke-width="1.6"/>`;
-        const circles=pts.map((pt,i)=>`<circle cx="${pt.x}" cy="${pt.y}" r="${pt.b.is_adversary?15:13}" fill="${pt.b.is_adversary?"#ff3cac":agentColors[i%agentColors.length]}" stroke="${pt.b.decision===data.true_state?"#fff":"rgba(255,255,255,.35)"}" stroke-width="${pt.b.decision===data.true_state?2.5:1}"/><text x="${pt.x}" y="${pt.y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#05060a">${pt.b.agent}</text><text x="${pt.x}" y="${pt.y+28}" text-anchor="middle" font-size="9" fill="#b8c7dd">S${pt.b.decision??"—"}</text>`).join("");
-        document.getElementById("topologyViz").innerHTML=`<svg class="net-svg" viewBox="0 0 520 190" role="img" aria-label="Live ${data.config?.topology||""} network">${lines}${circles}<circle cx="${cx}" cy="${cy}" r="3" fill="#fff"/></svg><div class="metric-chips"><span class="chip">${data.config?.topology||"topology"}</span><span class="chip">edges ${gm.edge_count??"—"}</span><span class="chip">degree ${(gm.degree_mean??0).toFixed(2)}</span><span class="chip">clustering ${(gm.clustering_coefficient??0).toFixed(2)}</span><span class="chip">${gm.connected?"connected":"components "+(gm.component_count??"—")}</span><span class="chip">white ring = correct</span></div>`;
-        const advFrac=data.config?.adversary_fraction??(n?(data.adversary_count??0)/n:0);
-        document.getElementById("advViz").innerHTML=bar("Adversary fraction",advFrac/0.5,Math.round(advFrac*100)+"%","pink")+bar("False consensus",data.false_consensus_share??0,Math.round((data.false_consensus_share??0)*100)+"%","pink")+bar("Honest accuracy",data.honest_accuracy??0,data.honest_accuracy==null?"—":Math.round(data.honest_accuracy*100)+"%")+bar("Heterogeneity",data.config?.heterogeneity_strength??0,(data.config?.heterogeneity_strength??0).toFixed(2),"orange")+`<div class="metric-chips"><span class="chip">adversaries ${data.adversary_count??0}/${n}</span><span class="chip">dynamic ${data.config?.dynamic_topology?"on":"off"}</span><span class="chip">rewires ${data.dynamic_rewire_count??0}</span></div>`+(data.adversary_count?"":`<div class="zero-state">○ Clean population — no synthetic adversary injected</div>`);
-        const phaseEl=document.getElementById("phaseVal");
-        if(entropy<0.4){ phaseEl.textContent="Phase: Stabilizing"; phaseEl.style.color="#00f5d4"; }
-        else{ phaseEl.textContent="Phase: High Flux"; phaseEl.style.color="#ff3cac"; }
-
-        entropyHistory.push(entropy); connectivityHistory.push(data.connectivity??0); brierHistory.push(data.brier_score??0); logLossHistory.push(data.log_loss??0); consensusHistory.push(data.consensus??0); accuracyHistory.push(data.accuracy??0);
-        if(entropyHistory.length>60){ entropyHistory.shift(); connectivityHistory.shift(); brierHistory.shift(); logLossHistory.shift(); consensusHistory.shift(); accuracyHistory.shift(); }
-        const bins=(cal.individual_agent?.reliability_bins||[]).filter(b=>b.count>0).map(b=>({x:b.mean_forecast,y:b.observed_frequency,count:b.count}));
-        if(!charts.cReliability){charts.cReliability=new Chart(document.getElementById("cReliability"),{type:"scatter",data:{datasets:[{label:"Reliability bins",data:bins,backgroundColor:"#00f5d4"},{label:"Perfect calibration",type:"line",data:[{x:0,y:0},{x:1,y:1}],borderColor:"#ff3cac",pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{min:0,max:1,title:{display:true,text:"Mean confidence",color:"#b8c7dd"},ticks:{color:"#888"}},y:{min:0,max:1,title:{display:true,text:"Observed correctness",color:"#b8c7dd"},ticks:{color:"#888"}}},plugins:{legend:{labels:{color:"#e6f1ff"}}}}});}
-        else{charts.cReliability.data.datasets[0].data=bins;charts.cReliability.update("none");}
-        if(!charts.cConsAcc){charts.cConsAcc=new Chart(document.getElementById("cConsAcc"),{type:"line",data:{labels:new Array(60).fill(0),datasets:[{label:"Consensus",data:consensusHistory,borderColor:"#00f5d4",pointRadius:0},{label:"Accuracy",data:accuracyHistory,borderColor:"#ffd166",pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{title:{display:true,text:"Recent live steps",color:"#b8c7dd"},ticks:{display:false}},y:{min:0,max:1,title:{display:true,text:"Share of agents",color:"#b8c7dd"},ticks:{color:"#888"}}},plugins:{legend:{labels:{color:"#e6f1ff"}}}}});}
-        else{charts.cConsAcc.data.datasets[0].data=consensusHistory;charts.cConsAcc.data.datasets[1].data=accuracyHistory;charts.cConsAcc.update("none");}
-
-        // Panel 1: Entropy Line Chart
-        if(!charts.c1){
-            const ctx=document.getElementById("c1").getContext("2d");
-            const grad=ctx.createLinearGradient(0,0,0,200);
-            grad.addColorStop(0,"rgba(0,245,212,0.3)"); grad.addColorStop(1,"transparent");
-            charts.c1=new Chart(ctx,{type:"line",data:{labels:new Array(60).fill(0),datasets:[{data:entropyHistory,borderColor:"#00f5d4",backgroundColor:grad,fill:true,tension:0.3,pointRadius:0,borderWidth:2}]},options:baseOptions});
-        } else { charts.c1.data.datasets[0].data=entropyHistory; charts.c1.update("none"); }
-
-        // Panel 2: Distributed Beliefs (Radar)
-        if(!charts.c2){
-            charts.c2=new Chart(document.getElementById("c2"),{
-                type:"radar",
-                data:{labels:data.beliefs[0].belief.map((_,i)=>"S"+i),datasets:data.beliefs.map((b,i)=>({data:b.belief,borderColor:agentColors[i%agentColors.length],backgroundColor:agentColors[i%agentColors.length]+"22",borderWidth:1,pointRadius:1}))},
-                options:{...baseOptions,scales:{r:{grid:{color:"rgba(255,255,255,0.05)"},angleLines:{color:"rgba(255,255,255,0.05)"},ticks:{display:false},suggestedMin:0,suggestedMax:1}}}
-            });
-        } else { data.beliefs.forEach((b,i)=>{if(charts.c2.data.datasets[i]) charts.c2.data.datasets[i].data=b.belief;}); charts.c2.update("none"); }
-
-        // Panel 4: KL Divergence (Bar)
-        if(data.kl_matrix){
-            const avgKL=data.kl_matrix.map(row=>row.reduce((a,b)=>a+(b||0),0)/row.length);
-            if(!charts.c4){
-                charts.c4=new Chart(document.getElementById("c4"),{type:"bar",data:{labels:data.beliefs.map(b=>b.agent),datasets:[{data:avgKL,backgroundColor:"#9B5DE5",borderRadius:4}]},options:baseOptions});
-            } else { charts.c4.data.datasets[0].data=avgKL; charts.c4.update("none"); }
-        }
-
-        updateNetworkData(data);
+/* ---------- canvas helpers (no chart library) ---------- */
+function setupCanvas(cv){
+  const dpr=window.devicePixelRatio||1,r=cv.getBoundingClientRect();
+  cv.width=Math.max(50,r.width*dpr); cv.height=Math.max(50,r.height*dpr);
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return{ctx,w:r.width,h:r.height};
+}
+const AXIS="rgba(242,234,217,.16)",GRID="rgba(242,234,217,.06)",TICK="#8b939e";
+function axes(ctx,w,h,pad,yMax,yFmt,xLabel){
+  ctx.font="11px "+getComputedStyle(document.body).fontFamily;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+(h-pad.t-pad.b)*i/4,val=yMax*(1-i/4);
+    ctx.strokeStyle=i===4?AXIS:GRID;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+    ctx.fillStyle=TICK;ctx.textAlign="right";ctx.fillText(yFmt(val),pad.l-8,y+4);
+  }
+  if(xLabel){ctx.fillStyle=TICK;ctx.textAlign="center";ctx.fillText(xLabel,pad.l+(w-pad.l-pad.r)/2,h-4);}
+}
+function lineChart(cv,series,yMax,yFmt,xLabel){
+  const{ctx,w,h}=setupCanvas(cv),pad={l:44,r:14,t:14,b:26};
+  axes(ctx,w,h,pad,yMax,yFmt,xLabel);
+  const iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
+  series.forEach(s=>{
+    if(s.data.length<2)return;
+    ctx.beginPath();
+    s.data.forEach((v,i)=>{
+      const x=pad.l+iw*i/(Math.max(11,s.data.length-1)),y=pad.t+ih*(1-clamp01(v/yMax));
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
     });
-
-    // Panel 3: Network Field
-    const netCanvas=document.getElementById("c3");
-    const netCtx=netCanvas.getContext("2d"); let nodes=[], edges=[];
-    function resizeNet(){ netCanvas.width=netCanvas.offsetWidth; netCanvas.height=netCanvas.offsetHeight; }
-    window.addEventListener("resize",resizeNet); resizeNet();
-
-    function updateNetworkData(data){
-        if(!data.beliefs) return;
-        if(nodes.length===0){
-            nodes=data.beliefs.map((b,i)=>({id:i,label:b.agent,adv:!!b.is_adversary,beliefs:b.belief,x:Math.random()*netCanvas.width,y:Math.random()*netCanvas.height,vx:0,vy:0}));
-        } else { data.beliefs.forEach((b,i)=>{if(nodes[i]){nodes[i].beliefs=b.belief;nodes[i].adv=!!b.is_adversary;}}); }
-        edges=[];
-        const adj=data.adjacency||[];
-        for(let i=0;i<nodes.length;i++){
-            for(let j=i+1;j<nodes.length;j++){
-                if(adj[i] && adj[i][j]){
-                    const d=Math.sqrt(nodes[i].beliefs.reduce((sum,val,k)=>sum+(val-nodes[j].beliefs[k])**2,0)/nodes[i].beliefs.length);
-                    edges.push({a:i,b:j,weight:Math.max(.25,1-d)});
-                }
-            }
-        }
+    ctx.strokeStyle=s.color;ctx.lineWidth=2.2;ctx.lineJoin="round";ctx.stroke();
+    if(s.fill){
+      const last=s.data.length-1;
+      ctx.lineTo(pad.l+iw*last/(Math.max(11,s.data.length-1)),pad.t+ih);
+      ctx.lineTo(pad.l,pad.t+ih);ctx.closePath();
+      ctx.fillStyle=s.fill;ctx.fill();
     }
+  });
+}
+function reliabilityChart(cv,bins){
+  const{ctx,w,h}=setupCanvas(cv),pad={l:44,r:14,t:14,b:30};
+  axes(ctx,w,h,pad,1,v=>v.toFixed(1),"mean confidence →");
+  const iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
+  ctx.fillStyle=TICK;ctx.textAlign="center";
+  [0,.5,1].forEach(v=>ctx.fillText(v.toFixed(1),pad.l+iw*v,h-16));
+  ctx.save();ctx.translate(12,pad.t+ih/2);ctx.rotate(-Math.PI/2);ctx.fillText("observed correctness",0,0);ctx.restore();
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t+ih);ctx.lineTo(pad.l+iw,pad.t);
+  ctx.strokeStyle="rgba(242,234,217,.4)";ctx.setLineDash([5,5]);ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);
+  const maxCount=Math.max(1,...bins.map(b=>b.count));
+  bins.forEach(b=>{
+    const x=pad.l+iw*b.x,y=pad.t+ih*(1-b.y),r=4+7*Math.sqrt(b.count/maxCount);
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle="rgba(87,196,180,.85)";ctx.fill();
+    ctx.strokeStyle="#0b0e13";ctx.lineWidth=1.4;ctx.stroke();
+  });
+  if(!bins.length){ctx.fillStyle=TICK;ctx.textAlign="center";ctx.font="italic 14px Georgia,serif";
+    ctx.fillText("calibration bins fill as the run accumulates",pad.l+iw/2,pad.t+ih/2);}
+}
+function barChart(cv,labels,values,colors,yFmt){
+  const{ctx,w,h}=setupCanvas(cv),pad={l:44,r:14,t:16,b:30};
+  const yMax=Math.max(.05,...values)*1.18;
+  axes(ctx,w,h,pad,yMax,yFmt,"");
+  const iw=w-pad.l-pad.r,ih=h-pad.t-pad.b,n=labels.length,bw=Math.min(54,iw/n*.58);
+  labels.forEach((lab,i)=>{
+    const cx=pad.l+iw*(i+.5)/n,bh=ih*clamp01(values[i]/yMax);
+    ctx.fillStyle=colors[i];
+    const x=cx-bw/2,y=pad.t+ih-bh;
+    ctx.beginPath();ctx.roundRect(x,y,bw,Math.max(2,bh),[5,5,0,0]);ctx.fill();
+    ctx.fillStyle="#e9e2d2";ctx.textAlign="center";ctx.font="600 11.5px "+getComputedStyle(document.body).fontFamily;
+    ctx.fillText(yFmt(values[i]),cx,y-6);
+    ctx.fillStyle=TICK;ctx.fillText(lab,cx,h-10);
+  });
+}
 
-    function solvePhysics(){
-        const rep=800,spring=0.005,damping=0.9,speed=0.1;
-        nodes.forEach((n1,i)=>{
-            nodes.forEach((n2,j)=>{ if(i===j) return; const dx=n2.x-n1.x, dy=n2.y-n1.y, d=Math.sqrt(dx*dx+dy*dy)+0.1; const f=rep/(d*d); n1.vx-=f*dx/d*speed; n1.vy-=f*dy/d*speed; });
-            edges.forEach(e=>{ if(e.a!==i && e.b!==i) return; const other=nodes[e.a===i?e.b:e.a]; const dx=other.x-n1.x, dy=other.y-n1.y, d=Math.sqrt(dx*dx+dy*dy); const target=100*(1-e.weight), f=spring*(d-target); n1.vx+=f*dx/d*speed; n1.vy+=f*dy/d*speed; });
-            n1.vx*=damping; n1.vy*=damping; n1.x+=n1.vx; n1.y+=n1.vy;
-            if(n1.x<20||n1.x>netCanvas.width-20)n1.vx*=-1;
-            if(n1.y<20||n1.y>netCanvas.height-20)n1.vy*=-1;
-        });
-    }
+/* ---------- small HTML viz ---------- */
+const bar=(label,frac,val,cls="")=>
+ `<div class="bar-row"><span>${label}</span><span class="bar-track"><span class="bar-fill ${cls}" style="width:${clamp01(frac)*100}%"></span></span><span class="bar-val">${val}</span></div>`;
+const chip=t=>`<span class="chip">${t}</span>`;
 
-    function drawNetwork(){
-        netCtx.clearRect(0,0,netCanvas.width,netCanvas.height);
-        edges.forEach(e=>{ const n1=nodes[e.a],n2=nodes[e.b]; if(e.weight<0.2)return; netCtx.beginPath(); netCtx.moveTo(n1.x,n1.y); netCtx.lineTo(n2.x,n2.y); netCtx.strokeStyle=`rgba(0,245,212,${e.weight*0.2})`; netCtx.lineWidth=e.weight*2; netCtx.stroke(); });
-        nodes.forEach((n,i)=>{ const col=n.adv?"#ff3cac":agentColors[i%agentColors.length]; netCtx.beginPath(); netCtx.arc(n.x,n.y,n.adv?10:8,0,Math.PI*2); netCtx.fillStyle=col; netCtx.shadowBlur=15; netCtx.shadowColor=col; netCtx.fill(); netCtx.shadowBlur=0; if(n.adv){netCtx.strokeStyle="#fff";netCtx.lineWidth=2;netCtx.stroke();} netCtx.fillStyle="#e6f1ff"; netCtx.font="9px sans-serif"; netCtx.fillText(n.label,n.x+10,n.y+3); });
-    }
+/* ---------- config chips ---------- */
+function renderConfig(c){
+  if(!c){return;}
+  const topo=(c.topology||"—").replace("_"," ");
+  const inf={log_linear:"log-linear social",hybrid:"hybrid inference",exact_bayes:"exact Bayes"}[c.inference_mode]||c.inference_mode||"—";
+  const chips=[
+    `<b>${topo}</b> topology`,
+    `noise <b>${f2(c.noise_level)}</b>`,
+    `coupling α <b>${f2(c.coupling_alpha)}</b>`,
+    inf,
+    `<b>${c.agent_mode||"homogeneous"}</b> agents`,
+    `heterogeneity <b>${f2(c.heterogeneity_strength)}</b>`,
+    `adversaries <b>${Math.round((c.adversary_fraction||0)*100)}%</b>`,
+    c.dynamic_topology?"<b>dynamic</b> rewiring":"static network",
+    `${c.num_agents??8} agents · ${c.num_states??8} states`
+  ];
+  $("configLine").innerHTML=`<span class="cap">Now running</span>`+chips.map(chip).join("");
+}
 
-    function loop(){ solvePhysics(); drawNetwork(); requestAnimationFrame(loop); }
-    loop();
+/* ---------- network stage ---------- */
+function renderNetwork(data){
+  const beliefs=data.beliefs,n=beliefs.length,adj=data.adjacency||[];
+  const W=680,H=420,cx=W/2,cy=H/2,R=Math.min(W,H)/2-64;
+  const pts=beliefs.map((b,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/Math.max(1,n);
+    return{x:cx+R*1.28*Math.cos(a),y:cy+R*Math.sin(a),b};
+  });
+  let edges="";
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)
+    if(adj[i]&&adj[i][j])
+      edges+=`<line x1="${pts[i].x.toFixed(1)}" y1="${pts[i].y.toFixed(1)}" x2="${pts[j].x.toFixed(1)}" y2="${pts[j].y.toFixed(1)}" stroke="rgba(242,234,217,.20)" stroke-width="1.3"/>`;
+  const nodes=pts.map(({x,y,b})=>{
+    const adv=b.is_adversary,correct=b.decision===data.true_state;
+    const fill=adv?"#e86a2c":"#d8dde5";
+    const ring=correct?`<circle cx="${x}" cy="${y}" r="27" fill="none" stroke="#57c4b4" stroke-width="2"/>`:"";
+    const labelY=y+(y<cy?-38:46);
+    return `${ring}<circle cx="${x}" cy="${y}" r="21" fill="${fill}"/>
+      <text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#14100b">${b.agent}</text>
+      <text x="${x}" y="${labelY}" text-anchor="middle" font-size="12.5" fill="${correct?"#57c4b4":"#9aa3ad"}">S${b.decision??"—"} · ${pct(b.confidence)}%</text>`;
+  }).join("");
+  $("topologyViz").innerHTML=
+   `<svg class="net-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live ${(data.config?.topology||"").replace("_"," ")} network, ${n} agents">
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(242,234,217,.05)" stroke-dasharray="3 7"/>
+      ${edges}${nodes}
+      <circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>
+      <text x="${cx}" y="${cy+26}" text-anchor="middle" font-size="12" letter-spacing="3" fill="#6f7885">TRUE S${data.true_state}</text>
+    </svg>`;
+}
 
-    // Export CSV
-    document.getElementById("downloadBtn").onclick=()=>{
-        if(!lastData) return;
-        let csv="Step,Entropy,Connectivity,BrierScore,LogLoss,Consensus,Accuracy\n";
-        entropyHistory.forEach((e,i)=>csv+=`${i},${e},${connectivityHistory[i]},${brierHistory[i]},${logLossHistory[i]},${consensusHistory[i]},${accuracyHistory[i]}\n`);
-        const blob=new Blob([csv],{type:"text/csv"});
-        const url=URL.createObjectURL(blob);
-        const a=document.createElement("a"); a.href=url; a.download="emergencelab_data.csv"; a.click();
-    };
-    const noiseEl=document.getElementById("noise"), couplingEl=document.getElementById("coupling"), hetEl=document.getElementById("heterogeneity"), advEl=document.getElementById("adversary");
-    hetEl.oninput=()=>document.getElementById("hetOut").textContent=Number(hetEl.value).toFixed(2);
-    advEl.oninput=()=>document.getElementById("advOut").textContent=Number(advEl.value).toFixed(2);
-    noiseEl.oninput=()=>document.getElementById("noiseOut").textContent=Number(noiseEl.value).toFixed(2);
-    couplingEl.oninput=()=>document.getElementById("couplingOut").textContent=Number(couplingEl.value).toFixed(2);
-    document.getElementById("applyBtn").onclick=async()=>{
-        const msg=document.getElementById("controlMsg"); msg.textContent="Applying…";
-        const r=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topology:document.getElementById("topology").value,noise_level:Number(noiseEl.value),coupling_alpha:Number(couplingEl.value),inference_mode:document.getElementById("inference").value,agent_mode:document.getElementById("agentMode").value,heterogeneity_strength:Number(hetEl.value),adversary_fraction:Number(advEl.value),dynamic_topology:document.getElementById("dynamic").value==="true",reset:true})});
-        msg.textContent=r.ok?"Experiment restarted":"Rejected — exact Bayes needs isolated/homogeneous/no adversary/static; otherwise wait and retry";
-        entropyHistory=[]; connectivityHistory=[]; brierHistory=[]; logLossHistory=[]; consensusHistory=[]; accuracyHistory=[];
-    };
-setInterval(()=>{if(lastUpdateAt&&Date.now()-lastUpdateAt>5000)document.getElementById("staleLine").textContent="⚠ Live snapshot stale (>5s); values above may not be current.";},1000);
+/* ---------- belief distribution ---------- */
+function renderBeliefs(data){
+  const mb=data.mean_belief||[];
+  const modal=mb.indexOf(Math.max(...mb));
+  $("beliefList").innerHTML=mb.map((v,i)=>{
+    const cls=i===data.true_state?"truth":(i===modal?"modal":"");
+    const tag=i===data.true_state?" · true":(i===modal?" · crowd":"");
+    return `<div class="belief-row ${cls}"><span class="st ${i===data.true_state?"true":""}">S${i}</span>
+      <span class="belief-track"><span class="belief-fill" style="display:block;width:${clamp01(v)*100}%"></span></span>
+      <span class="belief-val">${pct(v)}%${tag}</span></div>`;
+  }).join("");
+  const gap=(data.consensus??0)-(data.accuracy??0);
+  $("beliefNote").innerHTML=modal===data.true_state
+    ?`The crowd has gathered on the <b>true state S${data.true_state}</b>. Consensus ${pct(data.consensus)}%, accuracy ${pct(data.accuracy)}% — agreement and truth currently coincide.`
+    :`The crowd has gathered on <b>S${modal}</b>; the world is <b>S${data.true_state}</b>. Consensus exceeds accuracy by <b>${pct(gap)} points</b> — look twice.`;
+}
+
+/* ---------- main update ---------- */
+let lastSnapshotKey="";
+function update(data,force){
+  if(!data||!data.beliefs||!data.beliefs.length)return;
+  const key=data.step+"|"+(data.last_update_epoch||"");
+  if(!force&&key===lastSnapshotKey)return;
+  const isNew=key!==lastSnapshotKey; lastSnapshotKey=key;
+  lastData=data;lastUpdateAt=Date.now();$("staleLine").textContent="";
+  const cal=data.calibration||{},rec=data.recovery||{},gm=data.graph_metrics||{};
+  const sus=rec.sustained||{},fc=rec.first_crossing||{};
+
+  $("trueVal").textContent="S"+data.true_state;
+  $("stepVal").textContent=data.step;
+  $("agentCount").textContent=data.beliefs.length;
+  const ent=data.entropy??0;
+  const phase=$("phaseVal");
+  phase.textContent=ent<0.4?"Stabilizing":"High flux";
+  phase.style.color=ent<0.4?"var(--teal2)":"var(--orange2)";
+
+  renderConfig(data.config);
+  syncControls(data.config);
+
+  $("kAcc").textContent=pct(data.accuracy);   $("mAcc").style.width=clamp01(data.accuracy)*100+"%";
+  $("kCons").textContent=pct(data.consensus); $("mCons").style.width=clamp01(data.consensus)*100+"%";
+  $("kFalse").textContent=pct(data.false_consensus_share); $("mFalse").style.width=clamp01(data.false_consensus_share)*100+"%";
+  $("kHonest").textContent=pct(data.honest_accuracy); $("mHonest").style.width=clamp01(data.honest_accuracy)*100+"%";
+
+  $("gTrueProb").textContent=pct(data.true_state_probability)+"%";
+  $("kConf").textContent=pct(data.confidence)+"% / "+f2(data.belief_margin);
+  $("gGap").textContent=data.confidence_accuracy_gap==null?"—":(data.confidence_accuracy_gap>=0?"+":"")+f2(data.confidence_accuracy_gap);
+  $("gChanges").textContent=data.state_change_count??0;
+  $("kEntropy").textContent=f3(ent);
+  $("kKl").textContent=f3(data.kl);
+  $("kJs").textContent=f3(data.js_divergence);
+  $("gMi").textContent=f3(data.mutual_information);
+  $("kBrier").textContent=f3(data.brier_score);
+  $("kLogLoss").textContent=f3(data.log_loss);
+  $("gEceI").textContent=f3(cal.individual_agent?.ece);
+  $("gEceP").textContent=f3(cal.population_mean_belief?.ece);
+  $("gFirst").textContent=fc.mean_steps_conditional==null?"—":fc.mean_steps_conditional.toFixed(1)+" steps";
+  $("gSustained").textContent=sus.mean_steps_conditional==null?"—":sus.mean_steps_conditional.toFixed(1)+" steps";
+  $("gCensored").textContent=(fc.censored_count??0)+(sus.censored_count??0);
+  $("kRewire").textContent=data.dynamic_rewire_count??0;
+
+  /* stage */
+  $("topologyDetail").textContent=
+    `${(data.config?.topology||"—").replace("_"," ")} graph · ${gm.edge_count??"—"} edges · mean degree ${f2(gm.degree_mean)} · ${gm.connected?"connected":"split into "+(gm.component_count??"—")+" components"}. Node labels show each agent's decision and confidence.`;
+  renderNetwork(data);
+  $("graphChips").innerHTML=[
+    chip(`edges <b>${gm.edge_count??"—"}</b>`),chip(`mean degree <b>${f2(gm.degree_mean)}</b>`),
+    chip(`clustering <b>${f2(gm.clustering_coefficient)}</b>`),
+    chip(`mean path <b>${gm.mean_shortest_path_largest_component==null?"—":f2(gm.mean_shortest_path_largest_component)}</b>`),
+    chip(gm.connected?"<b>connected</b>":`components <b>${gm.component_count??"—"}</b>`)
+  ].join("");
+  renderBeliefs(data);
+
+  /* history + charts */
+  if(isNew){hist.cons.push(data.consensus??0);hist.acc.push(data.accuracy??0);
+  hist.ent.push(ent);hist.kl.push(data.kl??0);}
+  Object.values(hist).forEach(a=>{if(a.length>60)a.shift();});
+  lineChart($("cConsAcc"),[
+    {data:hist.cons,color:"#e86a2c",fill:"rgba(232,106,44,.10)"},
+    {data:hist.acc,color:"#57c4b4"}
+  ],1,v=>v.toFixed(1),"recent live steps →");
+  const bins=(cal.individual_agent?.reliability_bins||[])
+    .filter(b=>b.count>0&&b.mean_forecast!=null)
+    .map(b=>({x:b.mean_forecast,y:b.observed_frequency,count:b.count}));
+  reliabilityChart($("cReliability"),bins);
+  const entMax=Math.max(.5,...hist.ent,...hist.kl)*1.15;
+  lineChart($("cEntropy"),[
+    {data:hist.ent,color:"#d9a441",fill:"rgba(217,164,65,.08)"},
+    {data:hist.kl,color:"#8a94a3"}
+  ],entMax,v=>v.toFixed(1),"recent live steps →");
+  const avgKL=(data.kl_matrix||[]).map(row=>row.reduce((a,b)=>a+(b||0),0)/Math.max(1,row.length));
+  if(avgKL.length)barChart($("cKl"),data.beliefs.map(b=>b.agent),avgKL,
+    data.beliefs.map(b=>b.is_adversary?"#e86a2c":"#57c4b4"),v=>v.toFixed(2));
+
+  /* recovery */
+  $("recoveryDetail").textContent=rec.transition_count
+    ?`${rec.transition_count} transition${rec.transition_count>1?"s":""} so far. Sustained = accuracy ≥${Math.round((rec.threshold??.75)*100)}% for ${rec.sustained_window??5} consecutive steps; censored events never count as recoveries.`
+    :"No hidden-state transition yet — recovery begins when the world changes.";
+  $("recoveryViz").innerHTML=rec.transition_count
+    ?`<div class="bar-list">
+       ${bar("First-crossing mean",Math.min(1,(fc.mean_steps_conditional||0)/20),fc.mean_steps_conditional==null?"—":fc.mean_steps_conditional.toFixed(1)+" st")}
+       ${bar("Sustained mean",Math.min(1,(sus.mean_steps_conditional||0)/20),sus.mean_steps_conditional==null?"—":sus.mean_steps_conditional.toFixed(1)+" st","orange")}
+       ${bar("First recovered",fc.recovery_rate??0,pct(fc.recovery_rate)+"%")}
+       ${bar("Sustained recovered",sus.recovery_rate??0,pct(sus.recovery_rate)+"%","orange")}
+      </div><div class="chips">${chip(`first censored <b>${fc.censored_count??0}</b>`)}${chip(`sustained censored <b>${sus.censored_count??0}</b>`)}${chip(`threshold <b>${Math.round((rec.threshold??.75)*100)}%</b> · window <b>${rec.sustained_window??5}</b>`)}</div>`
+    :`<div class="zero"><b>The world has not changed yet.</b><br>When the hidden state moves, first-crossing and sustained recovery will be timed here.</div>`;
+
+  /* adversaries */
+  const n=data.beliefs.length;
+  const advFrac=data.config?.adversary_fraction??(n?(data.adversary_count??0)/n:0);
+  $("advDetail").textContent=data.adversary_count
+    ?`${data.adversary_count} synthetic adversar${data.adversary_count>1?"ies":"y"} broadcasting toward false target S${data.adversary_target_state}. Simulation condition only.`
+    :"No synthetic adversaries in the current live configuration.";
+  $("advViz").innerHTML=`<div class="bar-list">
+      ${bar("Adversary fraction",advFrac/0.5,pct(advFrac)+"%","red")}
+      ${bar("False consensus",data.false_consensus_share??0,pct(data.false_consensus_share)+"%","orange")}
+      ${bar("Honest accuracy",data.honest_accuracy??0,pct(data.honest_accuracy)+"%")}
+      ${bar("Heterogeneity",data.config?.heterogeneity_strength??0,f2(data.config?.heterogeneity_strength),"gold")}
+    </div><div class="chips">${chip(`adversaries <b>${data.adversary_count??0}/${n}</b>`)}${chip(`dynamic <b>${data.config?.dynamic_topology?"on":"off"}</b>`)}${chip(`rewires <b>${data.dynamic_rewire_count??0}</b>`)}</div>`
+    +(data.adversary_count?"":`<div class="zero"><b>A clean population.</b><br>Raise the adversary fraction and coupling together — that is where the cliff is.</div>`);
+
+  /* graph anatomy */
+  const maxEdges=n*(n-1)/2;
+  $("graphViz").innerHTML=`<div class="bar-list">
+      ${bar("Density",(gm.edge_count??0)/Math.max(1,maxEdges),pct((gm.edge_count??0)/Math.max(1,maxEdges))+"%")}
+      ${bar("Mean degree", (gm.degree_mean??0)/Math.max(1,n-1),f2(gm.degree_mean))}
+      ${bar("Clustering",gm.clustering_coefficient??0,f2(gm.clustering_coefficient),"gold")}
+      ${bar("Connectivity",data.connectivity??0,f2(data.connectivity),"orange")}
+    </div><div class="chips">${chip(`topology <b>${(data.config?.topology||"—").replace("_"," ")}</b>`)}${chip(`largest component <b>${gm.largest_component_size??"—"}/${n}</b>`)}${chip(`degree range <b>${gm.degree_min??"—"}–${gm.degree_max??"—"}</b>`)}</div>`;
+
+  /* inspector */
+  $("agentInspector").innerHTML=
+   `<table class="inspector"><colgroup>
+      <col style="width:10%"><col style="width:13%"><col style="width:16%"><col style="width:11%">
+      <col style="width:11%"><col style="width:13%"><col style="width:12%"><col style="width:14%"></colgroup>
+    <thead><tr><th>Agent</th><th>Decision</th><th>Confidence</th><th>Noise</th><th>Trust</th><th>Stubborn</th><th>Expertise</th><th>Role</th></tr></thead>
+    <tbody>${data.beliefs.map(b=>{
+      const c=pct(b.confidence),correct=b.decision===data.true_state;
+      return `<tr class="${b.is_adversary?"adv":""}">
+        <td class="agent-name">${b.agent}</td>
+        <td><span class="decision ${correct?"correct":"wrong"}">S${b.decision??"—"}</span></td>
+        <td><span class="conf"><span>${c}%</span><span class="conf-track"><span class="conf-fill" style="width:${c}%"></span></span></span></td>
+        <td>${f2(b.noise)}</td><td>${f2(b.trust)}</td><td>${f2(b.stubbornness)}</td><td>${f2(b.expertise)}</td>
+        <td><span class="role ${b.is_adversary?"adv":""}">${b.is_adversary?"adversary":"honest"}</span></td></tr>`;
+    }).join("")}</tbody></table>`;
+}
+
+/* ---------- live polling (no external libraries) ---------- */
+async function poll(){
+  try{
+    const r=await fetch("/api/snapshot",{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    const s=$("stat");s.classList.remove("off");s.innerHTML="<i></i>Live";
+    update(await r.json());
+  }catch(e){
+    const s=$("stat");s.classList.add("off");s.innerHTML="<i></i>Offline";
+  }
+}
+poll();setInterval(poll,600);
+setInterval(()=>{
+  if(lastUpdateAt&&Date.now()-lastUpdateAt>5000)
+    $("staleLine").textContent="⚠ Live snapshot stale (>5s) — values above may not be current.";
+},1000);
+let resizeTimer;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(lastData)update(lastData,true);},180);});
+
+/* ---------- controls ---------- */
+let lastConfigKey="";
+function syncControls(c){
+  if(!c)return;
+  const key=JSON.stringify([c.topology,c.inference_mode,c.agent_mode,c.dynamic_topology,c.noise_level,c.coupling_alpha,c.heterogeneity_strength,c.adversary_fraction]);
+  if(key===lastConfigKey)return; lastConfigKey=key;
+  if(document.activeElement&&document.activeElement.closest(".controls"))return;
+  $("topology").value=c.topology||"ring";
+  $("inference").value=c.inference_mode||"log_linear";
+  $("agentMode").value=c.agent_mode||"homogeneous";
+  $("dynamic").value=String(!!c.dynamic_topology);
+  [["noise",c.noise_level],["coupling",c.coupling_alpha],["heterogeneity",c.heterogeneity_strength],["adversary",c.adversary_fraction]]
+    .forEach(([k,v])=>{if(v!=null){sliders[k].value=v;sliders[k].dispatchEvent(new Event("input"));}});
+}
+const sliders={noise:$("noise"),coupling:$("coupling"),heterogeneity:$("heterogeneity"),adversary:$("adversary")};
+const outputs={noise:$("noiseOut"),coupling:$("couplingOut"),heterogeneity:$("hetOut"),adversary:$("advOut")};
+function paintSlider(el){
+  const p=(el.value-el.min)/(el.max-el.min)*100;
+  el.style.setProperty("--fill",p+"%");
+}
+Object.entries(sliders).forEach(([k,el])=>{
+  const sync=()=>{outputs[k].textContent=Number(el.value).toFixed(2);paintSlider(el);};
+  el.addEventListener("input",sync);sync();
+});
+async function runExperiment(){
+  const msg=$("controlMsg");msg.textContent="Applying…";
+  try{
+    const r=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        topology:$("topology").value,noise_level:Number(sliders.noise.value),
+        coupling_alpha:Number(sliders.coupling.value),inference_mode:$("inference").value,
+        agent_mode:$("agentMode").value,heterogeneity_strength:Number(sliders.heterogeneity.value),
+        adversary_fraction:Number(sliders.adversary.value),
+        dynamic_topology:$("dynamic").value==="true",reset:true})});
+    msg.textContent=r.ok?"Experiment restarted — watch the first two numbers separate."
+      :"Rejected — exact Bayes needs isolated / homogeneous / no adversaries / static; otherwise wait 2s and retry.";
+    if(r.ok)hist={cons:[],acc:[],ent:[],kl:[]};
+  }catch(e){msg.textContent="Could not reach the laboratory — check connection and retry.";}
+}
+$("applyBtn").addEventListener("click",runExperiment);
+
+const PRESETS={
+  manufactured:{topology:"ring",inference:"log_linear",agentMode:"homogeneous",dynamic:"false",noise:.35,coupling:.9,heterogeneity:0,adversary:.25},
+  weak:{topology:"ring",inference:"log_linear",agentMode:"homogeneous",dynamic:"false",noise:.35,coupling:.15,heterogeneity:0,adversary:.25},
+  bayes:{topology:"isolated",inference:"exact_bayes",agentMode:"homogeneous",dynamic:"false",noise:.35,coupling:0,heterogeneity:0,adversary:0}
+};
+document.querySelectorAll(".preset").forEach(btn=>btn.addEventListener("click",()=>{
+  const p=PRESETS[btn.dataset.preset];if(!p)return;
+  $("topology").value=p.topology;$("inference").value=p.inference;
+  $("agentMode").value=p.agentMode;$("dynamic").value=p.dynamic;
+  ["noise","coupling","heterogeneity","adversary"].forEach(k=>{
+    sliders[k].value=p[k];sliders[k].dispatchEvent(new Event("input"));
+  });
+  runExperiment();
+}));
+
+/* ---------- export ---------- */
+$("downloadBtn").addEventListener("click",()=>{
+  if(!hist.cons.length)return;
+  let csv="step,consensus,accuracy,entropy,pairwise_kl\n";
+  hist.cons.forEach((v,i)=>csv+=`${i},${v},${hist.acc[i]},${hist.ent[i]},${hist.kl[i]}\n`);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="emergencelab_session.csv";a.click();
+  URL.revokeObjectURL(a.href);
+});
 </script>
 </body>
 </html>
