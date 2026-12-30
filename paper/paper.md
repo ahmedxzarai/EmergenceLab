@@ -90,8 +90,14 @@ same-seed differences. Full schema, seeds, timestamps, and versions are in
 
 ### 5.1 False-consensus phase transition
 
-![Phase transition](figures/phase_transition.png)
-![False consensus](figures/false_consensus.png)
+<div align="center">
+  <img src="figures/phase_transition.png" width="820" alt="WITSMITH phase-transition heatmap of honest-agent accuracy across social coupling and synthetic adversary fraction">
+  <br><em>Figure 1 — The false-consensus cliff: honest accuracy across coupling × adversary fraction.</em>
+</div>
+<div align="center">
+  <img src="figures/false_consensus.png" width="820" alt="Consensus, honest accuracy and false-consensus share as social coupling rises at 25 percent synthetic adversaries">
+  <br><em>Figure 2 — At 25% adversaries, strong coupling manufactures consensus.</em>
+</div>
 
 | Coupling | Adversaries | Consensus | Honest accuracy | False share | ECE | Sustained-recovery rate |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -110,7 +116,10 @@ near-total false consensus.
 
 ### 5.2 Inference comparison
 
-![Consensus vs accuracy](figures/consensus_accuracy.png)
+<div align="center">
+  <img src="figures/consensus_accuracy.png" width="820" alt="Consensus and accuracy by topology at noise 0.35">
+  <br><em>Figure 3 — Agreement is not truth: consensus and accuracy by topology.</em>
+</div>
 
 Exact-Bayes isolated: accuracy 0.9588, ECE 0.0198. Log-linear isolated
 (no forgetting): 0.8488, ECE 0.1544 — transition prediction matters. Hybrid
@@ -121,7 +130,10 @@ forgetting apply; it is exact prediction plus approximate social update.
 
 ### 5.3 Heterogeneity and dynamic topology
 
-![Heterogeneity and dynamic topology](figures/heterogeneity_dynamic.png)
+<div align="center">
+  <img src="figures/heterogeneity_dynamic.png" width="820" alt="Accuracy across heterogeneity strength for static and dynamic topology">
+  <br><em>Figure 4 — Heterogeneity costs accuracy; dynamic rewiring is near-neutral.</em>
+</div>
 
 Accuracy falls monotonically with heterogeneity (0.9467 → 0.9371 → 0.9246)
 and ECE worsens (0.0298 → 0.0377). Dynamic rewiring changes accuracy by
@@ -134,7 +146,10 @@ false share 0.075).
 
 ### 5.4 Calibration
 
-![Reliability](figures/calibration_reliability.png)
+<div align="center">
+  <img src="figures/calibration_reliability.png" width="820" alt="Individual-agent calibration reliability by topology at noise 0.35">
+  <br><em>Figure 5 — Confidence, examined: individual-agent reliability at noise 0.35.</em>
+</div>
 
 Core ring/noise-0.35 individual ECE is 0.0295–0.0298 across connected
 topologies vs 0.0217 isolated: communication still worsens individual
@@ -165,8 +180,8 @@ than consensus alone. Consensus is the easiest metric to manufacture.
   alongside (false-consensus cell sustained rate 0.02).
 - Pooled reliability bins cluster agent-timesteps within runs; inference uses
   run-level ECE.
-- Docker build/run and Render v8 deployment are NOT VERIFIED in this
-  environment; live demo may still serve an earlier version.
+- Docker build/run and Render v8 deployment were verified live on
+  2026-12-30 via `/health` version 8.
 
 ## 8. Reproducibility
 

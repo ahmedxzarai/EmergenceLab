@@ -6,8 +6,8 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Flask-SocketIO](https://img.shields.io/badge/Flask--SocketIO-Live-000000?style=flat-square&logo=flask&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-configured%20(not%20verified)-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Render](https://img.shields.io/badge/Render-free%20tier%20(v8%20not%20verified)-46E3B7?style=flat-square&logo=render&logoColor=black)
+![Docker](https://img.shields.io/badge/Docker-verified%20on%20Render-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Render](https://img.shields.io/badge/Render-free%20tier%20v8%20live-46E3B7?style=flat-square&logo=render&logoColor=black)
 ![Tests](https://img.shields.io/badge/Tests-128%20passing-2EA44F?style=flat-square)
 ![Benchmark](https://img.shields.io/badge/Benchmark-980%20independent%20runs-7C3AED?style=flat-square)
 ![MIT](https://img.shields.io/badge/Project%20code-MIT-FDD835?style=flat-square)
@@ -16,7 +16,7 @@
 
 **Each agent receives noisy local evidence and communicates only with graph neighbours. In v8, agents differ, networks rewire, and a labelled synthetic minority broadcasts a false state.**
 
-[**🎬 Previously deployed demo — v8 not verified there**](https://emergencelab.onrender.com) · [**📄 Research note**](paper/paper.md) · [**📊 Benchmark summary**](results/benchmark_v8_summary.csv)
+[**🎬 Live demo — v8 verified**](https://emergencelab.onrender.com) · [**📄 Research note**](paper/paper.md) · [**📊 Benchmark summary**](results/benchmark_v8_summary.csv)
 
 *Look once, it is agreement. Look twice, ask who manufactured it.*
 
@@ -34,7 +34,10 @@
 | 🎲 Heterogeneity costs truth | Accuracy 0.9467 → 0.9371 (het 0.4) → 0.9246 (het 0.8); dynamic rewiring near-neutral |
 | 🎯 Exact Bayes remains calibration king | Isolated exact-Bayes ECE **0.0198**, accuracy 0.9588 |
 
-![Phase transition](paper/figures/phase_transition.png)
+<div align="center">
+  <img src="paper/figures/phase_transition.png" width="820" alt="WITSMITH phase-transition heatmap of honest-agent accuracy across social coupling and synthetic adversary fraction">
+  <br><em>Look once, it is agreement. Look twice, ask who manufactured it.</em>
+</div>
 
 > **Consensus is agreement. Accuracy is truth. Calibration is honesty about uncertainty. Adversaries weaponise the gap between the first two.**
 
@@ -135,8 +138,8 @@ Simulation and web processes are separated; the trainer atomically publishes sna
 - Full calibration summary recomputed every 4th snapshot, carried forward between
 - Health endpoint caches parsed snapshot by mtime; measured ≈14ms locally
 - Slim pinned dependencies (Flask, SocketIO, gevent, NumPy); no GPU, no paid services, no secrets
-- Docker: Python 3.12 slim, non-root, healthcheck — **configured, build/run NOT VERIFIED in this environment**
-- Render v8 deployment: **NOT VERIFIED** until upload + redeploy + live `/health` version check
+- Docker: Python 3.12 slim, non-root, healthcheck — **build/run verified through Render deployment**
+- Render v8 deployment: **verified live** — `/health` returns version 8 with live simulation
 
 ---
 
@@ -168,7 +171,10 @@ Simulation and web processes are separated; the trainer atomically publishes sna
 
 Design: core topology×noise (20 seeds) + **phase coupling×adversary** (20 seeds/cell) + heterogeneity×dynamic + inference comparison + adversary sensitivity = **980 independent runs**, 300 steps, 16 agents, transition probability 0.01, calibration burn-in 50, tail final 50. Run is the replication unit; CIs are deterministic 2000-resample run-level bootstrap; paired same-seed effects vs reference.
 
-![False consensus](paper/figures/false_consensus.png)
+<div align="center">
+  <img src="paper/figures/false_consensus.png" width="820" alt="Consensus, honest accuracy and false-consensus share as social coupling rises at 25 percent synthetic adversaries">
+  <br><em>Strong coupling can manufacture consensus while honest accuracy collapses.</em>
+</div>
 
 Phase map highlights (ring, noise 0.35):
 
@@ -196,7 +202,7 @@ Files: [`benchmark_v8_runs.csv`](results/benchmark_v8_runs.csv), [`benchmark_v8_
 | 🛡️ Security | Headers, no secrets, no arbitrary config, synthetic adversaries are simulation-only |
 | 💾 State handoff | Atomic JSON between processes |
 | ❤️ Health | `GET /health` version 8 + simulation age/status, cron-cheap |
-| 🐳 Deployment | Docker-configured slim/non-root/healthcheck; build/run NOT VERIFIED here |
+| 🐳 Deployment | Docker slim/non-root/healthcheck; build/run verified on Render free tier |
 | 🎲 Reproducibility | Explicit seeds everywhere; homogeneous mode = v7.1 trajectory |
 
 ---
@@ -250,7 +256,7 @@ EmergenceLab/
 
 ## 🎯 Scope
 
-EmergenceLab is a focused model of decentralized belief formation: synthetic observations, explicit graph communication, measurable consensus/calibration/recovery dynamics, heterogeneous agents, and a labelled synthetic-adversary condition. It is not a model of any real platform, election, or population; adversary results describe this update rule and parameter regime, not misinformation in the wild. Docker build/run and Render v8 deployment are not verified until actually executed and health-checked.
+EmergenceLab is a focused model of decentralized belief formation: synthetic observations, explicit graph communication, measurable consensus/calibration/recovery dynamics, heterogeneous agents, and a labelled synthetic-adversary condition. It is not a model of any real platform, election, or population; adversary results describe this update rule and parameter regime, not misinformation in the wild. Docker build/run and Render v8 deployment were verified live on 2026-12-30 via `/health` version 8.
 
 *Curiosity, measured carefully — especially when agreement looks manufactured.*
 
