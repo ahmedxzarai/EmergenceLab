@@ -1,331 +1,281 @@
 <div align="center">
 
-# 🧬 EmergenceLab v8
+# ◉ Pulse AI v2
 
-### Decentralized Belief Emergence • Heterogeneous Agents • Synthetic Adversaries • Dynamic Networks
+### Explainable Sentiment Analysis · Evidence Spans · Aspect Scores · Calibrated Uncertainty
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
-![Flask-SocketIO](https://img.shields.io/badge/Flask--SocketIO-Live-000000?style=flat-square&logo=flask&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-verified%20on%20Render-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Render](https://img.shields.io/badge/Render-free%20tier%20v8%20live-46E3B7?style=flat-square&logo=render&logoColor=black)
-![Tests](https://img.shields.io/badge/Tests-129%20passing-2EA44F?style=flat-square)
-![Benchmark](https://img.shields.io/badge/Benchmark-980%20independent%20runs-7C3AED?style=flat-square)
-![MIT](https://img.shields.io/badge/Project%20code-MIT-FDD835?style=flat-square)
+![Python](assets/badges/python.svg)
+![Streamlit](assets/badges/streamlit.svg)
+![Benchmark](assets/badges/benchmark.svg)
+![Tests](assets/badges/tests.svg)
+![Licence](assets/badges/licence.svg)
 
-## Can a crowd agree, stay calibrated, and recover — when some voices are lying?
+## Can a sentiment score show its evidence?
 
-**Each agent receives noisy local evidence and communicates only with graph neighbours. In v8, agents differ, networks rewire, and a labelled synthetic minority broadcasts a false state.**
+A transparent engine reads negation, contrast and emphasis —<br>
+then shows the exact words behind every verdict.
 
-[**🎬 Live demo — v8 verified**](https://emergencelab.onrender.com) · [**📄 Research note**](paper/paper.md) · [**📊 Benchmark summary**](results/benchmark_v8_summary.csv)
+[**Benchmark**](#benchmark--measured-with-the-weak-spot-showing) · [**Architecture**](#architecture) · [**Batch analysis**](#batch-analysis) · [**Security posture**](#security-posture) · [**Scope**](#scope)
 
-*Look once, it is agreement. Look twice, ask who manufactured it.*
+| Accuracy (synthetic) | Macro F1 | Examples | Median latency |
+|:---:|:---:|:---:|:---:|
+| **96.8%** | **0.960** | **220** | **0.17 ms / text** |
+
+<sub>Benchmark figures are measured on synthetic, template-generated data whose labels are known by construction.<br>
+They test the engine's mechanics — with its weakest category reported in plain sight below.<br>
+Latency is machine-dependent; every other figure is deterministic and reproducible.</sub>
 
 </div>
 
-<br>
+## The idea
 
----
+Most sentiment tools hand you a label and a percentage — then ask you to trust them.
 
-<br>
+Pulse AI takes the opposite position: **a score you cannot interrogate is a score you cannot use.**
 
-## ⚡ Headline Evidence (v8, 980 independent runs)
+Every verdict comes with its evidence: the words that moved it, the modifiers applied to each one, the aspects it touched, and an uncertainty estimate that falls when the text argues with itself.
 
-| Finding | Evidence |
-| --- | --- |
-| 🔴 **False-consensus phase transition** | Coupling α=0.9 + 25% synthetic adversaries → **94.8% false consensus**, honest accuracy **1.7%** |
-| 🟢 Weak coupling resists | α=0.15 + 25% adversaries → honest accuracy **95.8%**, false share 25.5% (≈ adversary share itself) |
-| 🧠 Hybrid inference wins socially | Hybrid ring accuracy **0.9540** / Brier 0.0709 vs log-linear ring 0.9467 / 0.0845 |
-| 🎲 Heterogeneity costs truth | Accuracy 0.9467 → 0.9371 (het 0.4) → 0.9246 (het 0.8); dynamic rewiring near-neutral |
-| 🎯 Exact Bayes remains calibration king | Isolated exact-Bayes ECE **0.0198**, accuracy 0.9588 |
+> *"The design is beautiful and the team was genuinely helpful, but delivery was painfully slow and the price feels hard to justify. Support, to their credit, replied quickly and fixed it."*
+>
+> **Verdict: Positive (+0.36, confidence 72%)** — and here is the whole argument:
 
-<br>
+| Word | Contribution | How it was read |
+|---|---:|---|
+| slow | −4.10 | intensifier *painfully* ×1.35, clause after *but* ×1.6 |
+| hard | −1.92 | clause after *but* ×1.6 |
+| fixed | +1.90 | as written |
+| helpful | +1.86 | intensifier *genuinely* ×1.3, clause before *but* ×0.55 |
+| beautiful | +1.71 | clause before *but* ×0.55 |
+| quickly | +1.70 | as written |
 
-<div align="center">
-  <img src="paper/figures/phase_transition.png" width="640" alt="Phase-transition heatmap of honest-agent accuracy across social coupling and synthetic adversary fraction">
-  <br>
-  <sub><em>Look once, it is agreement. Look twice, ask who manufactured it.</em></sub>
-</div>
+The sentence trajectory tells the story the single label hides: sentence one scores **−0.63**, sentence two **+0.77**.
 
-<br>
+The aspect view separates what a brand team actually acts on: **service +0.67, design +0.43, support +0.31** against **speed −0.45** and **price −0.84**.
 
-> **Consensus is agreement. Accuracy is truth. Calibration is honesty about uncertainty. Adversaries weaponise the gap between the first two.**
+## How it reads
 
-<br>
+The engine is a curated lexicon with structure rules — small enough to audit line by line, deliberate enough to handle the constructions that break naive word-counting:
 
----
+- **Negation scope** — *not bad* reads positive, but milder than *good*; negation stops at punctuation and reaches only three content words.
+- **Intensifiers & diminishers** — *absolutely excellent* and *slightly disappointing* are not the same signal at different volumes; they are scaled, and the scaling is shown.
+- **Contrast clauses** — in *great food, but the service was slow*, the clause after *but* carries the verdict (×1.6) and what came before is discounted (×0.55). Concessive openers (*although…*) are discounted until the comma.
+- **Phrases before words** — *never again*, *waste of money*, *no complaints*, *exceeded expectations* are read as units.
+- **Morphology** — the *un-* prefix flips known stems (*unpleasant*, *unhelpful*) without needing every form memorised.
+- **Emphasis** — capitalisation and exclamation marks strengthen, modestly and visibly.
+- **Aspects** — sentiment is attributed to what it is about (service, support, price, quality, speed, design, reliability, cleanliness, location, communication) by proximity within the same sentence.
+- **Emotion cues** — joy, anger, sadness, fear, trust and surprise shares, labelled heuristic everywhere they appear.
+- **Uncertainty** — mixed signals, single-word evidence, possible sarcasm and factual text with no sentiment words are flagged, and confidence drops accordingly. A neutral verdict on no evidence is reported at 52% confidence, not dressed up as certainty.
 
-<br>
+## The mathematics
 
-## 🧠 Executive Overview
-
-**EmergenceLab v8** is a reproducible multi-agent simulation of decentralized belief formation. A hidden categorical state evolves over time. Every agent maintains a probability distribution over possible states, receives independent noisy local evidence, and exchanges beliefs only through a configurable communication graph.
-
-Version 8 adds the harder population:
-
-| 👁️ First look | 🔁 Second look |
-| --- | --- |
-| Agents converge | Are they converging on truth, or on an adversary's false target? |
-| Confidence rises | Do Brier/ECE say the confidence was earned? |
-| Everyone differs | Whose noise, trust, stubbornness, expertise shapes the outcome? |
-| The network rewires | Does dynamic topology heal or spread the lie faster? |
-| The world changes | First-crossing vs sustained recovery — and who never recovers? |
-
-Every dashboard number is computed from the same agent beliefs. Nothing is independently sampled for decoration. Homogeneous v8 mode reproduces the v7.1 trajectory **exactly** (verified).
-
-<br>
-
----
-
-<br>
-
-## 🔬 What Is Real in v8
-
-| Component | Implementation |
-| --- | --- |
-| 🌍 Hidden world | Categorical state, configurable transition probability |
-| 🤖 Heterogeneous agents | Per-agent noise / trust / stubbornness / expertise, seeded profiles |
-| 🕵️ Synthetic adversaries | Labelled fraction broadcasting toward a false target (fixed or rotating); simulation condition only |
-| 🕸️ Communication | Isolated, ring, star, canonical Watts–Strogatz small world, complete |
-| 🔀 Dynamic topology | Optional periodic edge rewiring, edge-count preserving, no self/duplicate edges |
-| 🧮 Inference | Log-linear social · **hybrid** (exact transition prediction + social) · exact-Bayes isolated |
-| 📐 Disagreement | Entropy, pairwise KL, Jensen–Shannon, mutual information |
-| 🎯 Calibration | Reliability bins, individual/population ECE, Brier decomposition, log loss |
-| ⏱️ Recovery | First-crossing + sustained (5-step), recovered/censored counts, conditional means |
-| 🎲 Reproducibility | Separate seeded RNG streams: simulation, graph, profiles, adversaries, dynamics |
-| ✅ Validation | 129 tests, 980-run phase/robustness study, run-level bootstrap CIs |
-
-<br>
-
----
-
-<br>
-
-## 📐 The Model
-
-For agent $i$ with expertise $e_i$, stubbornness $s_i$, trust-scaled coupling $\alpha_i=\mathrm{clip}(\alpha\cdot\mathrm{trust}_i)$, observation $o_i$, neighbour set $N(i)$:
+Each evidence word $i$ contributes its lexicon valence $v_i$, scaled by its modifiers $m_i$ (intensifier, diminisher, capitalisation, exclamation) and its clause weight $w_i$, with negation flipping the sign at reduced strength:
 
 $$
-\log \tilde b_i = (1-s_i)\left[\log b_i^t + w\,e_i\log P(o_i\mid s)\right] + s_i\log b_i^t
-$$
-
-$$
-\log b_i^{t+1} \propto (1-\alpha_i)\log \tilde b_i + \alpha_i\frac{1}{|N(i)|}\sum_{j\in N(i)}\log b_j^t
-$$
-
-Then forgetting mixes toward uniform.
-
-**Hybrid mode** first applies exact HMM transition prediction $b^-=(1-q)b+\frac{q}{K-1}(1-b)$. **Exact-Bayes mode** is isolated-only, homogeneous, adversary-free, static: exact filtering conditional on prior, known parameters, own observations. Default log-linear mode is **not** exact Bayesian filtering; social aggregation can double-count shared evidence.
-
-Synthetic adversaries replace their broadcast belief with a strength-weighted false-target belief each step. They are counted in population metrics; **honest accuracy** and **false-consensus share** separate their effect.
-
-Calibration against true state $y$:
-
-$$
-\mathrm{Brier} = \frac{1}{N}\sum_{i=1}^{N}\left\lVert b_i - e_y \right\rVert^2
+c_i = \pm\, v_i \cdot m_i \cdot w_i
 \qquad
-\mathrm{LogLoss} = -\frac{1}{N}\sum_{i=1}^{N}\log b_i(y)
+r = \sum_i c_i
+\qquad
+\text{compound} = \frac{r}{\sqrt{r^2 + 9}} \in (-1,\,1)
 $$
 
-Top-label ECE: 10 equal-width bins; individual-agent vs population-mean-belief estimands kept separate. Recovery: first accuracy $\ge0.75$ crossing, and sustained = 5 consecutive steps; censored events counted, never averaged as completions.
+The compound is labelled **positive** at $\geq +0.08$, **negative** at $\leq -0.08$, and **neutral** between.
 
-<br>
+Confidence combines compound strength, agreement between positive and negative mass, and evidence count, bounded to $[0.50, 0.97]$.
 
----
+The engine is never certain — and says so.
 
-<br>
-
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 flowchart TD
-    A["Hidden state"] --> B["Noisy local observations"]
-    B --> C["Heterogeneous agent beliefs"]
-    C --> D["Neighbour exchange"]
-    D --> C
-    X["Synthetic adversaries"] --> D
-    C --> E["Entropy, KL and JS divergence"]
-    C --> F["Accuracy, honest accuracy, false consensus"]
-    C --> G["Brier, log loss, ECE"]
-    C --> H["Recovery tracking"]
-    E --> I["Atomic JSON snapshot"]
-    F --> I
-    G --> I
-    H --> I
-    I --> J["Flask-SocketIO server"]
-    J --> K["Live dashboard + agent inspector"]
-    K --> L["Bounded controls"]
-    L --> C
+    A["Text or CSV upload"] --> B["Security guards<br/>size, rows, columns, encoding"]
+    B --> C["Phrase matching"]
+    C --> D["Token scoring<br/>negation, modifiers, clause weights"]
+    D --> E["Compound score<br/>and calibrated confidence"]
+    E --> F["Evidence spans<br/>drivers, trajectory, aspects"]
+    F --> G["Dashboard<br/>single and batch views"]
+    F --> H["Batch summary<br/>distribution, aspects, drift"]
+    H --> I["CSV export<br/>formula-injection safe"]
 ```
 
-Simulation and web processes are separated; the trainer atomically publishes snapshots. Public controls are validated, bounded, and rate-limited. `/health` reports version, simulation status/age/step/topology and is cheap enough for a 10-minute cron ping on Render's free tier.
+```
+pulse-ai/
+├── app.py                  # Streamlit dashboard (single · batch · methodology)
+├── inference.py            # back-compatible SentimentEngine entry point
+├── pulse/
+│   ├── lexicon.py          # every valence, aspect and cue — auditable
+│   ├── engine.py           # negation, contrast, trajectory, aspects, confidence
+│   ├── batch.py            # distribution, aspect roll-up, drift-ready summary
+│   ├── security.py         # upload limits, CSV parsing, safe export
+│   └── sample_data.py      # synthetic demo feedback
+├── benchmark/              # dataset, per-example results, summary metrics
+├── scripts/run_benchmark.py
+├── tests/                  # 65 tests: mechanics, batch, security guards
+└── assets/                 # figures generated from benchmark results
+```
 
-### ☁️ Free-tier engineering (Render free + cron-job.org)
+## Benchmark — measured, with the weak spot showing
 
-- Live defaults: 8 agents, 0.25s step delay; measured step ≈0.41ms, snapshot ≈11.8KB, model-process RSS ≈36MB locally
-- Full calibration summary recomputed every 4th snapshot, carried forward between
-- Health endpoint caches parsed snapshot by mtime; measured ≈14ms locally
-- Slim pinned dependencies (Flask, SocketIO, gevent, NumPy); no GPU, no paid services, no secrets
-- Docker: Python 3.12 slim, non-root, healthcheck — **build/run verified through Render deployment**
-- Render v8 deployment: **verified live** — `/health` returns version 8 with live simulation
+The benchmark is **synthetic by design**: 220 template-generated examples, across ten categories, whose labels are known by construction.
 
-<br>
+It verifies that the mechanics work — negation, contrast, intensification, neutral factual text.
 
----
-
-<br>
-
-## 🎛️ Live Experiment Controls
-
-| Control | Range |
-| --- | --- |
-| Topology | Isolated, ring, star, small world, complete |
-| Noise / Coupling | 0.00–0.80 / 0.00–0.90 |
-| Inference | Log-linear · hybrid · exact Bayes (isolated only) |
-| Agents | Homogeneous / heterogeneous + strength 0–1 |
-| Synthetic adversary fraction | 0–0.50 (API also: strength, strategy) |
-| Dynamic topology | Static / rewiring (API: interval, probability) |
-| Seed | Optional integer 0–999999 via API |
-
-### 🧪 Experiments Worth Trying
-
-| Experiment | Settings | What to watch |
-| --- | --- | --- |
-| **Manufactured consensus** | Ring, coupling 0.9, adversaries 0.25 | False consensus swallows honest accuracy |
-| **Weak ties, strong truth** | Same, coupling 0.15 | Honest accuracy survives |
-| **The detour through neighbours** | Small world vs ring | Disagreement falls through shortcuts |
-| **Confident, then surprised** | Connected, wait for state change | Brier spike, recovery counting |
-| **Diverse crowd** | Heterogeneous 0.8, dynamic on | Inspector profiles vs accuracy cost |
+It also deliberately includes idioms (*"the room was a shoebox"*, *"checkout was a breeze"*), where a lexicon engine is expected to struggle. It does, at 30% — and that number is in the chart, not in a footnote.
 
 <br>
 
----
+### Figure 1 — Where the engine succeeds, and where it struggles
 
-<br>
-
-## 📊 Benchmark and Phase Transition
-
-Design: core topology×noise (20 seeds) + **phase coupling×adversary** (20 seeds/cell) + heterogeneity×dynamic + inference comparison + adversary sensitivity = **980 independent runs**.
-
-Each run: 300 steps, 16 agents, transition probability 0.01, calibration burn-in 50, tail final 50. The run is the replication unit; CIs are deterministic 2000-resample run-level bootstrap; paired same-seed effects vs reference.
-
-<br>
+Each bar is accuracy within one construction category. Read it as a map of the mechanics, not as a single headline score.
 
 <div align="center">
-  <img src="paper/figures/false_consensus.png" width="640" alt="Consensus, honest accuracy and false-consensus share as social coupling rises at 25 percent synthetic adversaries">
-  <br>
-  <sub><em>Strong coupling can manufacture consensus while honest accuracy collapses.</em></sub>
+
+<img src="assets/benchmark-categories.png" width="560" alt="Accuracy by construction category: 100% on nine mechanics categories, 30% on idioms">
+
+<br>
+
+<sub><b>What to see:</b> nine mechanics categories at 100%; idioms at 30%.<br>
+The weak spot is visible, measured, and deliberately not averaged away.</sub>
+
 </div>
 
 <br>
 
-Phase map highlights (ring, noise 0.35):
+### Figure 2 — What kinds of mistakes it makes
 
-| Coupling | Adversaries | Consensus | Honest accuracy | False share | ECE |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.15 | 0.25 | 0.738 | **0.958** | 0.255 | 0.217 |
-| 0.35 | 0.25 | 0.719 | 0.925 | 0.276 | 0.213 |
-| 0.60 | 0.25 | 0.613 | 0.754 | 0.399 | 0.277 |
-| 0.90 | 0.125 | 0.787 | 0.237 | 0.721 | 0.556 |
-| 0.90 | 0.25 | **0.965** | **0.017** | **0.948** | 0.884 |
+Rows are the true label; columns are the predicted label. The diagonal is correct. Everything off the diagonal is an error — and its direction matters.
 
-The tipping point is coupling, not adversary count alone: at α≤0.35 adversaries mostly pollute population metrics; at α=0.9 the social update amplifies the false target into near-total false consensus. Sustained-recovery rate collapses to 0.02 in that cell (censored events excluded from conditional means).
+<div align="center">
 
-Files: [`benchmark_v8_runs.csv`](results/benchmark_v8_runs.csv), [`benchmark_v8_summary.csv`](results/benchmark_v8_summary.csv), [`reliability_v8.csv`](results/reliability_v8.csv), [`experiment_config_v8.json`](results/experiment_config_v8.json). Reproduce: `python -m experiments.benchmark --core-seeds 20 --phase-seeds 20 --robust-seeds 20 --steps 300`.
+<img src="assets/benchmark-confusion.png" width="560" alt="Confusion matrix over 220 synthetic examples">
 
 <br>
 
----
+<sub><b>What to see:</b> every error is polarity read as neutral.<br>
+Positive is never read as negative, or the reverse.</sub>
+
+</div>
 
 <br>
 
-## ✨ Feature Matrix
+Every error is a polarity text read as neutral — never positive read as negative or the reverse.
 
-| Feature | v8 behaviour |
-| --- | --- |
-| 🎬 Live dashboard | Beliefs, calibration, recovery, adversary KPIs, agent inspector, network field |
-| 🕸️ Topologies | Isolated, ring, star, small world, complete + dynamic rewiring |
-| 🎚️ Public controls | Bounded, validated, rate-limited; exact-Bayes constraints enforced |
-| 🛡️ Security | Headers, no secrets, no arbitrary config, synthetic adversaries are simulation-only |
-| 💾 State handoff | Atomic JSON between processes |
-| ❤️ Health | `GET /health` version 8 + simulation age/status, cron-cheap |
-| 🐳 Deployment | Docker slim/non-root/healthcheck; build/run verified on Render free tier |
-| 🎲 Reproducibility | Explicit seeds everywhere; homogeneous mode = v7.1 trajectory |
+That is the failure mode the design prefers. When evidence is idiomatic and invisible to the lexicon, the engine abstains toward neutral with low confidence instead of guessing a direction.
 
 <br>
 
----
+### Figure 3 — Whether its confidence can be trusted
+
+Each point compares stated confidence with observed accuracy in that confidence bin. Points above the diagonal mean the engine was more accurate than it claimed.
+
+<div align="center">
+
+<img src="assets/benchmark-calibration.png" width="560" alt="Confidence calibration: stated confidence against observed accuracy">
 
 <br>
 
-## 🚀 Run It
+<sub><b>What to see:</b> observed accuracy sits above stated confidence in every bin.<br>
+The engine under-claims rather than over-claims.</sub>
+
+</div>
+
+<br>
+
+### Figure 4 — How cleanly the three verdicts separate
+
+Each curve shows compound scores for one true label. Separation means the score carries the verdict; overlap near zero is where uncertainty should rise.
+
+<div align="center">
+
+<img src="assets/benchmark-distribution.png" width="560" alt="Compound score distribution by true label">
+
+<br>
+
+<sub><b>What to see:</b> positive and negative texts separate clearly,<br>
+while neutral text gathers around zero — as it should.</sub>
+
+</div>
+
+<br>
+
+Confidence is conservative on this benchmark. Under-confidence is the honest direction for a tool whose scores people may act on.
+
+<br>
+
+| Class | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| Positive | 1.000 | 0.968 | 0.984 | 95 |
+| Neutral | 0.851 | 1.000 | 0.920 | 40 |
+| Negative | 1.000 | 0.953 | 0.976 | 85 |
+
+<br>
+
+Reproduce everything — dataset, results and figures — with one command:
 
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python run.py
+python scripts/run_benchmark.py
 ```
 
-Open `http://localhost:5000`. Verify:
+## Batch analysis
 
-```bash
-pip install -r requirements-dev.txt
-python -m pytest -q
-python -m experiments.benchmark --core-seeds 20 --phase-seeds 20 --robust-seeds 20 --steps 300
+Upload a CSV of feedback and the dashboard returns the verdict distribution, compound-score histogram, mean sentiment per aspect, and the words that moved the batch most.
+
+It also reports low-confidence and mixed-signal shares, plus a first-half vs second-half drift view for chronologically ordered data.
+
+The export carries label, compound, confidence and flags per row — with every cell neutralised against spreadsheet formula injection.
+
+```python
+from pulse import SentimentEngine, analyse_batch
+
+engine = SentimentEngine()
+result = engine.analyze("Great food, but the service was painfully slow.")
+print(result.label, round(result.compound, 2))        # NEGATIVE -0.63
+print([(d.text, round(d.contribution, 2)) for d in result.drivers])
+
+results, summary = analyse_batch(engine, ["Excellent service.", "Terrible."])
+print(summary["label_shares"], summary["mean_compound"])
 ```
 
-Optional env: `NUM_AGENTS NUM_STATES NOISE_LEVEL COUPLING_ALPHA TOPOLOGY SEED INFERENCE_MODE AGENT_MODE HETEROGENEITY_STRENGTH ADVERSARY_FRACTION ADVERSARY_STRENGTH ADVERSARY_STRATEGY DYNAMIC_TOPOLOGY PORT CORS_ORIGINS`.
+The v1 API is preserved: `SentimentEngine().predict(text)` still returns `label` and `confidence` — now with the full evidence attached.
+
+## Security posture
+
+The app accepts text and files from whoever is looking at it, and hands a CSV back.
+
+The guards match that threat model:
+
+| Surface | Guard |
+|---|---|
+| Upload size | 5 MB ceiling, enforced in the app and in Streamlit config |
+| Batch volume | 5,000 rows, 50 columns, 5,000 characters per cell — caps reported, never silent |
+| Single text | 10,000-character ceiling, truncation flagged in the result |
+| CSV parsing | UTF-8/BOM with Latin-1 fallback, duplicate headers made unique, no formula evaluation |
+| CSV export | Formula-injection neutralisation on every cell and header (`=`, `+`, `-`, `@`, tab, CR, `\|`, `%`) |
+| Deserialization | None — no pickle, no eval, no exec anywhere; a test enforces this |
+| Determinism | Same text, same result, on any machine — no randomness in scoring |
+
+## What changed in v2
+
+v1 loaded a DistilBERT pipeline through PyTorch and returned a label and a score.
+
+v2 replaces it with the transparent local engine above. The dependency tree shrinks to Streamlit, pandas and Plotly (pinned), cold starts are instant, and every number can be explained to the person who has to act on it.
+
+The trade is stated plainly in the benchmark: idioms and deep sarcasm belong to large models; auditability and determinism belong here.
+
+## Scope
+
+English, customer-feedback-style text is the home ground — reviews, support messages, survey comments, product feedback.
+
+Within that ground, the engine is at its best exactly where word-counting fails: negation, contrast, mixed verdicts and aspect-level reading.
+
+Outside it, uncertainty flags and conservative confidence are the product working as designed. The engine would rather tell you it is unsure than be confidently wrong in a direction.
 
 <br>
 
----
+<div align="center">
 
-<br>
+**Ahmed Zarai** · MIT licence, see `LICENSE.txt`
 
-## 🗂️ Repository Structure
+<sub>the art of looking twice</sub>
 
-```text
-EmergenceLab/
-├── simulation/
-│   ├── model.py        # Belief dynamics, metrics, recovery, calibration hooks
-│   ├── agents.py       # Heterogeneous profiles + synthetic adversaries
-│   ├── topology.py     # Watts–Strogatz, dynamic rewiring, graph metrics
-│   ├── calibration.py  # ECE, reliability bins, Brier decomposition
-│   ├── recovery.py     # First-crossing + sustained recovery, censoring
-│   └── trainer.py      # Live publisher, bounded control application
-├── visualization/
-│   ├── websocket.py    # Flask-SocketIO, health, bounded controls
-│   └── templates/index.html
-├── experiments/benchmark.py
-├── tests/              # 129 tests
-├── paper/paper.md      # Research note + figures
-├── results/            # v8 runs/summary/reliability/config + v7 reference
-├── .github/workflows/tests.yml
-├── Dockerfile
-├── render.yaml
-└── run.py
-```
-
-<br>
-
----
-
-<br>
-
-## 🎯 Scope
-
-EmergenceLab is a focused model of decentralized belief formation: synthetic observations, explicit graph communication, measurable consensus/calibration/recovery dynamics, heterogeneous agents, and a labelled synthetic-adversary condition.
-
-It is not a model of any real platform, election, or population; adversary results describe this update rule and parameter regime, not misinformation in the wild. Docker build/run and Render v8 deployment were verified live on 2026-12-30 via `/health` version 8.
-
-*Curiosity, measured carefully — especially when agreement looks manufactured.*
-
----
-
-### 👤 Author
-
-**Ahmed Zarai** — AI Systems & Computer Vision Engineer
-
-*Look once, it is agreement. Look twice, ask who manufactured it.*
-
-**License:** MIT — see [`LICENSE.txt`](LICENSE.txt).
+</div>
